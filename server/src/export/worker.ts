@@ -21,7 +21,7 @@ export async function buildBundle(
   job: BundleJob,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<Buffer> {
-  const signer = job.files.some((f) => f.flag.aiGenerated) ? loadSigner(env) : null;
+  const signer = job.files.some((f) => f.flag.aiGenerated) ? await loadSigner(env) : null;
   const entries: ZipEntry[] = [];
   // One file at a time: the peak memory matters more than speed on a small instance.
   for (const f of job.files) {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- The server now starts even on a machine where the signing library for "made with AI" marks cannot load; only exporting AI images needs it. A new `server/smoke/docker-smoke.sh` checks the production image (fonts, flyer, marked PNG) (BS-054).
+
 ### Added
 
 - The driver can export a gig as one downloadable folder: images, print PDFs, a captions file, a suggested posting schedule and a description file listing each asset with its format, caption, schedule, approval and "made with AI" flag, in English or Italian. It always works, whatever bandmates answered: if something is vetoed or not yet reviewed, one plain warning shows first ("Export anyway"), and the description marks those assets as NOT APPROVED. Every AI image and PDF is marked as made with AI as the very last step (BS-017). Nothing can be exported until the pack feature (BS-013) makes the files.
