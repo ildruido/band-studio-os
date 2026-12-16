@@ -31,6 +31,14 @@
   - [ ] The report lists what felt slow or unclear.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 5. Tests H-05. The routes sit outside the stack's sign-in: a security change, so record it in the PRD Decisions and have the deep reviewer look at it before release.
 
+### BS-007 Spike 7: AI-content marking
+- Why: Find out whether we can mark generated images in a machine-readable way and what we must do under EU rules.
+- Acceptance criteria:
+  - [ ] Given a composed export file, when it is saved, then it carries machine-readable "made with AI" metadata (for example C2PA or IPTC) that survives the export.
+  - [ ] The report says which of the AI Act labelling duties apply to us, with sources, and what a lawyer must confirm.
+  - [ ] The report proposes the per-asset "made with AI" flag and its place in the export description.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 6 and section 8, spike 7; D-046 (R-008). Desk study plus a small test; not legal advice.
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -55,14 +63,6 @@
   - [ ] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
   - [ ] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 4. Covers how jobs are claimed without double work (lease and retry).
-
-### BS-007 Spike 7: AI-content marking
-- Why: Find out whether we can mark generated images in a machine-readable way and what we must do under EU rules.
-- Acceptance criteria:
-  - [ ] Given a composed export file, when it is saved, then it carries machine-readable "made with AI" metadata (for example C2PA or IPTC) that survives the export.
-  - [ ] The report says which of the AI Act labelling duties apply to us, with sources, and what a lawyer must confirm.
-  - [ ] The report proposes the per-asset "made with AI" flag and its place in the export description.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 6 and section 8, spike 7; D-046 (R-008). Desk study plus a small test; not legal advice.
 
 ### BS-008 File harness ideas for files, relational data and a job queue
 - Why: The web stack asks apps to request these modules before building around a gap; the gaps must be on record.
