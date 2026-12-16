@@ -6,6 +6,7 @@
   --fg: #1d1d1b;
   --muted: #5c5c57;
   --warn: #b3261e;
+  --amber: #8a4a07; /* status text that is a caution, not an error: 6:1 on the light page */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -14,6 +15,7 @@
     --fg: #ececea;
     --muted: #a3a39c;
     --warn: #f2b8b5;
+    --amber: #f0b45c;
   }
 }
 :root[data-theme="dark"] {
@@ -22,6 +24,7 @@
   --fg: #ececea;
   --muted: #a3a39c;
   --warn: #f2b8b5;
+  --amber: #f0b45c;
 }
 body {
   margin: 0;

@@ -1,0 +1,6 @@
+{
+  "desc.line": "{file}: Creato con l'IA ({how}), {date}",
+  "desc.how.art": "arte: {provider}",
+  "desc.how.composed": "arte: {provider}, composto da Band Studio OS",
+  "desc.driverNote": "Se mostra una persona o un evento realistici, dichiaralo quando pubblichi."
+}

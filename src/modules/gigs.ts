@@ -4,6 +4,7 @@ import { fieldMessage, listGigs, saveGig, type FieldError, type Gig } from "../g
 import { t, type Key } from "../i18n";
 import { showExportPanel } from "../export/panel";
 import { showReviewPanel } from "../reviews/panel";
+import { registerDraft, takeDraft } from "../web/draft";
 import "./gigs.css";
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -14,6 +15,17 @@ function el<K extends keyof HTMLElementTagNameMap>(
   const node = Object.assign(document.createElement(tag), props);
   node.append(...kids);
   return node;
+}
+
+/** The ticket link as a tappable link that opens in a new tab; only http(s) is ever linked. */
+function ticketLink(g: Gig): (Node | string)[] {
+  if (!/^https?:\/\//i.test(g.ticketUrl)) return [];
+  const a = el(
+    "a",
+    { href: g.ticketUrl, target: "_blank", rel: "noopener noreferrer" },
+    t("gig.tickets"),
+  );
+  return [" · ", a];
 }
 
 export async function mount(root: HTMLElement): Promise<void> {
@@ -48,6 +60,7 @@ export async function mount(root: HTMLElement): Promise<void> {
           {},
           el("strong", {}, `${g.venue}, ${g.city}`),
           el("span", {}, ` · ${g.date} ${g.time}`),
+          ...ticketLink(g),
           " ",
           edit,
           " ",
@@ -60,7 +73,11 @@ export async function mount(root: HTMLElement): Promise<void> {
     section.append(list);
   }
 
-  function showForm(gig?: Gig): void {
+  // The typed values of the open gig form, so a language switch can bring them back.
+  let openForm: (() => { id?: string; values: Record<string, string> } | null) | null = null;
+  registerDraft("gig", () => openForm?.() ?? null);
+
+  function showForm(gig?: Gig, kept?: Record<string, string>): void {
     section.replaceChildren(el("h2", {}, t(gig ? "gig.formEdit" : "gig.formNew")));
     const input = (name: string, label: Key, type = "text", value = "") => {
       const i = el("input", { type, name, value });
@@ -137,9 +154,23 @@ export async function mount(root: HTMLElement): Promise<void> {
       }
       inputs[(r.fields[0]?.field as string) ?? ""]?.focus();
     };
+    openForm = () =>
+      form.isConnected
+        ? {
+            id: gig?.id,
+            values: Object.fromEntries(Object.entries(inputs).map(([k, v]) => [k, v.value])),
+          }
+        : null;
+    for (const [k, v] of Object.entries(kept ?? {})) if (inputs[k]) inputs[k].value = v;
     section.append(form);
     venue.i.focus();
   }
 
   await showList();
+  const kept = takeDraft<{ id?: string; values: Record<string, string> }>("gig");
+  if (kept) {
+    const gigs = kept.id ? await listGigs() : null;
+    const gig = kept.id ? gigs?.find((g) => g.id === kept.id && !g.locked) : undefined;
+    if (!kept.id || gig) showForm(gig, kept.values);
+  }
 }

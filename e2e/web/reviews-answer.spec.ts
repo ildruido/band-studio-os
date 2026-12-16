@@ -71,6 +71,11 @@ test.describe("bandmate approves or vetoes (BS-016)", () => {
     await expect(b.getByText("Hi Gio.")).toBeVisible();
     await expect(b.getByText("You said OK")).toBeVisible();
 
+    // Opening "Change my answer" and then leaving it keeps the saved answer.
+    await story.getByRole("button", { name: "Change my answer" }).click();
+    await story.getByRole("button", { name: "Keep my answer" }).click();
+    await expect(story.getByText("You said No")).toBeVisible();
+
     // Change an answer: newest wins.
     await story.getByRole("button", { name: "Change my answer" }).click();
     await story.getByRole("button", { name: "OK" }).click();
