@@ -58,5 +58,9 @@
   "gig.err.generic": "Couldn't save the gig. Check your connection and try again.",
   "gig.err.load": "Couldn't load your gigs. Reload the page.",
   "gig.err.signedOut": "You've been signed out. Reload the page and sign in again.",
-  "gig.fix": "Fix these and save again:"
+  "gig.fix": "Fix these and save again:",
+  "app.ready": "Ready.",
+  "lang.label": "Language",
+  "lang.en": "English",
+  "lang.it": "Italiano"
 }

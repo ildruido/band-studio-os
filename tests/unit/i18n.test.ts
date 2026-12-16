@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "../../src/i18n/en.json";
 import it_ from "../../src/i18n/it.json";
-import { detectLang, setLang, t } from "../../src/i18n";
+import { detectLang, initialLang, loadLang, saveLang, setLang, t } from "../../src/i18n";
 
 describe("interface strings", () => {
   it("has the same keys in English and Italian, none empty", () => {
@@ -21,5 +21,31 @@ describe("interface strings", () => {
     expect(t("auth.signIn")).toBe("Accedi");
     setLang("en");
     expect(t("auth.signIn")).toBe("Sign in");
+  });
+  it("prefers the driver's saved choice over the browser, and survives blocked storage", () => {
+    expect(initialLang("en", ["it-IT"])).toBe("en");
+    expect(initialLang("it", ["en-GB"])).toBe("it");
+    expect(initialLang("fr", ["it-IT"])).toBe("it");
+    expect(initialLang(null, [])).toBe("en");
+    const mem = new Map<string, string>();
+    const store = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+    };
+    saveLang("it", store);
+    expect(loadLang(store)).toBe("it");
+    const blocked = {
+      getItem: () => {
+        throw new Error("x");
+      },
+      setItem: () => {
+        throw new Error("x");
+      },
+    };
+    expect(() => saveLang("it", blocked)).not.toThrow();
+    expect(loadLang(blocked)).toBeNull();
+  });
+  it("has accented Italian text that is kept as real characters", () => {
+    expect(Object.values(it_).join("")).toMatch(/[àèéìòù]/);
   });
 });

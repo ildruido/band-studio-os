@@ -16,6 +16,37 @@ export function detectLang(languages: readonly string[] = []): Lang {
   return first.startsWith("it") ? "it" : "en";
 }
 
+const STORE_KEY = "bs.lang";
+
+/** The language to use: the driver's saved choice if any, else the browser's. */
+export function initialLang(
+  saved: string | null | undefined,
+  languages: readonly string[] = [],
+): Lang {
+  return saved === "it" || saved === "en" ? saved : detectLang(languages);
+}
+
+/** Remembers the driver's choice on this device (the interface and the generated copy follow it). */
+export function saveLang(lang: Lang, store?: Pick<Storage, "setItem">): void {
+  try {
+    (store ?? localStorage).setItem(STORE_KEY, lang);
+  } catch {
+    /* storage blocked: the choice lasts until the page closes */
+  }
+}
+
+export function loadLang(store?: Pick<Storage, "getItem">): string | null {
+  try {
+    return (store ?? localStorage).getItem(STORE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getLang(): Lang {
+  return current;
+}
+
 export function setLang(lang: Lang): void {
   current = lang;
   if (typeof document !== "undefined") document.documentElement.lang = lang;

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-065 Language switch lives on the device (BS-019) (2026-12-16)
+- Status: Active
+- Decision: The driver picks English or Italian with a switch at the top of every screen; the choice is saved on the device and, until chosen, follows the phone's language. Generated copy will take the same language when the pack generator (BS-012) exists.
+- Why: Smallest switch that meets BS-019 with no account setting to build; a per-band language is a later choice if bandmates need another language.
+- Decided by: Claude (technical default, Ale to revise)
+
 ### D-064 Gig entry rules (BS-011) (2026-12-16)
 - Status: Active
 - Decision: Required: venue, city, date, time, one-line message, and at least a ticket link or a price (free entry is typed as a price). Support acts are optional. A date more than a day in the past is refused (a saved gig keeps its own date when edited). A gig is editable until its pack starts generating, then locked.

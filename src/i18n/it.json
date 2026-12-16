@@ -58,5 +58,9 @@
   "gig.err.generic": "Impossibile salvare il concerto. Controlla la connessione e riprova.",
   "gig.err.load": "Impossibile caricare i tuoi concerti. Ricarica la pagina.",
   "gig.err.signedOut": "Sei stato disconnesso. Ricarica la pagina e accedi di nuovo.",
-  "gig.fix": "Correggi questi punti e salva di nuovo:"
+  "gig.fix": "Correggi questi punti e salva di nuovo:",
+  "app.ready": "Pronto.",
+  "lang.label": "Lingua",
+  "lang.en": "English",
+  "lang.it": "Italiano"
 }
