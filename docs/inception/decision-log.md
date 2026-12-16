@@ -2,6 +2,18 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-066 AI caps are monthly euro limits in the database, fail closed (BS-018) (2026-12-16)
+- Status: Active
+- Decision: Each band has a monthly AI allowance (default EUR 5) and there is a global monthly cap (default EUR 30), both in Postgres and changeable with the set-ai-cap admin command. A call is reserved at its estimate before it runs and is blocked when either cap would be passed; a missing cap blocks. The driver sees which limit stopped them. Events keep only ids and counts, never media.
+- Why: Budget is under EUR 100 a month; the cap must exist before the first pilot band. Starting values are guesses Ale can change without a release.
+- Decided by: Claude
+
+### D-065 Language switch lives on the device (BS-019) (2026-12-16)
+- Status: Active
+- Decision: The driver picks English or Italian with a switch at the top of every screen; the choice is saved on the device and, until chosen, follows the phone's language. Generated copy will take the same language when the pack generator (BS-012) exists.
+- Why: Smallest switch that meets BS-019 with no account setting to build; a per-band language is a later choice if bandmates need another language.
+- Decided by: Claude (technical default, Ale to revise)
+
 ### D-064 Gig entry rules (BS-011) (2026-12-16)
 - Status: Active
 - Decision: Required: venue, city, date, time, one-line message, and at least a ticket link or a price (free entry is typed as a price). Support acts are optional. A date more than a day in the past is refused (a saved gig keeps its own date when edited). A gig is editable until its pack starts generating, then locked.
