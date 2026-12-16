@@ -2,6 +2,13 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-056 Build with the studio web stack plus user; own AI adapter, no ai-web (2026-12-16)
+- Status: Active
+- Decision: The app is a phone-first website on the studio web pack (Node, Postgres, Render EU) with the user and roadmap modules. Files, image and text generation, jobs and review links are our own modules. The ai-web module is not added. Sign-in is invite-only for the pilot.
+- Why: Follows the independently reviewed architecture handoff (D-038 to D-040); it is the only option that keeps the rule that apps inherit the harness. Ale approved starting the build phase.
+- Alternatives: a hosted all-in-one backend (breaks the harness rule), staying in Claude artifacts (cannot serve bandmates); see architecture handoff section 3.
+- Decided by: the App Creator
+
 ### D-055 Close inception and start the build phase (2026-12-16)
 - Status: Active
 - Decision: Inception is closed and the build phase starts. Planning comes first: PRD, a backlog from the MVP and roadmap, and the seven architecture spikes as the first items. No item or spike is built in this step. Fieldwork and the pilot stay parked; success-metric targets stay open.
