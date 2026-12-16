@@ -40,7 +40,7 @@ Product decisions live in the [decision log](inception/decision-log.md). Ones th
 Each has the default we proceed on:
 
 - Gate G1: the roadmap puts the "feels like us" blind test (E2) before the first slice. Fieldwork is parked (Ale), so spikes 1 and 6 produce the first evidence; start the slices when Ale says go.
-- Who must approve before export: at least one member (the driver counts), every invited bandmate must approve, any veto blocks. Ale may revise.
+- Who must approve before export: every invited bandmate must approve and any veto blocks (D-040); a band with no invited bandmate needs the driver's own approval, to confirm with Ale before this is built. Ale may revise.
 - Review links are a security change outside the stack's sign-in: they need an entry here when built and a deep review before release.
 - Privacy notice, retention list and processor agreements are owed before the first pilot band (D-043).
 

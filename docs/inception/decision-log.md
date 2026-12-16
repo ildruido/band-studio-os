@@ -6,6 +6,7 @@ Newest first. Each entry: id, date, decision, why, alternatives, who decided, st
 - Status: Active
 - Decision: The app is a phone-first website on the studio web pack (Node, Postgres, Render EU) with the user and roadmap modules. Files, image and text generation, jobs and review links are our own modules. The ai-web module is not added. Sign-in is invite-only for the pilot.
 - Why: Follows the independently reviewed architecture handoff (D-038 to D-040); it is the only option that keeps the rule that apps inherit the harness. Ale approved starting the build phase.
+- Alternatives: a hosted all-in-one backend (breaks the harness rule), staying in Claude artifacts (cannot serve bandmates); see architecture handoff section 3.
 - Decided by: the App Creator
 
 ### D-055 Close inception and start the build phase (2026-12-16)

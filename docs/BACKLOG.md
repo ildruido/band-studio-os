@@ -130,7 +130,7 @@
   - [ ] Given a campaign, when the driver creates a review link, then it is long, random, stored only as a hash, valid 30 days and tied to that campaign only.
   - [ ] Given a link, when the driver revokes it, then it stops working at once.
   - [ ] The driver can see who approved or vetoed and when.
-- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Default to revisit with Ale: at least one member approval, every invited bandmate must approve, any veto blocks.
+- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Default to revisit with Ale: every invited bandmate must approve and any veto blocks (D-040); a band with no invited bandmate needs the driver's own approval, to confirm with Ale.
 
 ### BS-016 Bandmate approves or vetoes each asset
 - Why: Approval is one tap on a phone, and a veto leads to a quick fix.
