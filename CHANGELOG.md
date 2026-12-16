@@ -5,6 +5,7 @@
 ### Added
 
 - The driver can share a gig for review: a private link per gig, valid 30 days, that bandmates open with no account. The driver can make several, copy one, turn it off at once, and sees who approved or vetoed and when. A link that is wrong, expired or turned off shows one clear message and no data. Bandmates see only the gig for now; approving and vetoing come with BS-016 (BS-015).
+- Every main step (campaign started, asset generated, approved, vetoed, regenerated, exported) now leaves an event with ids and counts only, and every AI call leaves a cost entry. Monthly AI caps per band and for everyone block further calls once reached, and the driver can see why. Ale can read exported campaigns per month, AI cost per exported campaign, reviewer response, override rate and assets kept without regenerating (`metrics` admin command) (BS-018).
 - The driver can switch the app between English and Italian with one tap at the top of the page. The choice is remembered on that device; the first visit follows the phone's language (BS-019).
 - The driver can enter a gig (venue, city, date, time, ticket link or price, support acts and a one-line message), see it in a list and edit it until its pack is generated. A form with something missing names what is missing and saves nothing (BS-011).
 - Invited drivers now own one band, kept apart from every other band (BS-009). The sign-in screen text moved out of the code into English and Italian files, so both languages fit.
