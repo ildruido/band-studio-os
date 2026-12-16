@@ -31,6 +31,16 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-018 Log events and AI cost, with caps
+- Why: The success metrics must be readable and AI spend must never run away.
+- Acceptance criteria:
+  - [ ] Given the main steps (campaign started, asset generated, approved, vetoed, regenerated, exported), then each writes an event with no images, audio or file contents.
+  - [ ] Given any AI call, then a cost entry is written; per-band and global caps live in the database and block calls once reached, and the driver sees why.
+  - [ ] Ale can read exported campaigns per month (the North Star, D-058) and AI cost per exported campaign.
+  - [ ] Ale can read the supporting metrics that depend on approval: reviewer response (share of review links fully answered before export), override rate (exports done with a vetoed or unreviewed asset) and the share of assets kept without regenerating.
+- Notes: Roadmap slice X5, MVP capability 8; success-metrics.md. The cap and logging must exist before the first pilot band.
+- Spike findings: cost entries reuse the job ledger (`job:step` key, started then done; D-063). Add a shared request pacer per provider (BS-038). Supporting metrics read approvals, which never block (D-057).
+
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -148,16 +158,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
 - Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
 - Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057).
-
-### BS-018 Log events and AI cost, with caps
-- Why: The success metrics must be readable and AI spend must never run away.
-- Acceptance criteria:
-  - [ ] Given the main steps (campaign started, asset generated, approved, vetoed, regenerated, exported), then each writes an event with no images, audio or file contents.
-  - [ ] Given any AI call, then a cost entry is written; per-band and global caps live in the database and block calls once reached, and the driver sees why.
-  - [ ] Ale can read exported campaigns per month (the North Star, D-058) and AI cost per exported campaign.
-  - [ ] Ale can read the supporting metrics that depend on approval: reviewer response (share of review links fully answered before export), override rate (exports done with a vetoed or unreviewed asset) and the share of assets kept without regenerating.
-- Notes: Roadmap slice X5, MVP capability 8; success-metrics.md. The cap and logging must exist before the first pilot band.
-- Spike findings: cost entries reuse the job ledger (`job:step` key, started then done; D-063). Add a shared request pacer per provider (BS-038). Supporting metrics read approvals, which never block (D-057).
 
 ### BS-019 Italian and English interface and copy
 - Why: Italy comes first, the UK next.
