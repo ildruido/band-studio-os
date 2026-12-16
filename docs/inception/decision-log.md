@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-062 AI-content marking: XMP/IPTC plus signed C2PA as the last export step, with a locked per-asset AI flag (2026-12-16)
+- Status: Active
+- Decision: Every export file made with AI carries two marks written in this order as the very last step: an IPTC/XMP DigitalSourceType field, then a signed C2PA manifest. Each asset has a locked ai_generated flag and source type, and the export description lists one 'Made with AI' line per asset. We treat ourselves as the provider under AI Act Article 50(2) until a lawyer says otherwise; the band is the deployer for Article 50(4) disclosure.
+- Why: BS-007: both marks embed in PNG, JPEG and PDF in about 45 ms and survive copying but not any re-encode, so order matters. The legal reading rests on secondary sources and needs one lawyer session. A production C2PA certificate is still to be obtained.
+- Decided by: Claude, spike BS-007 (Ale can reverse)
+
 ### D-061 Review link: the veto reason is optional (2026-12-16)
 - Status: Active
 - Decision: On the review page a veto asks for a short reason but does not require one: four one-tap reasons or a few typed words, or just send. Expired, revoked and unknown links each show a clear message and no data.

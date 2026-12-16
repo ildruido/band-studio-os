@@ -1,6 +1,6 @@
 # Spike BS-007: AI-content marking
 
-Question (architecture handoff, section 8, spike 7; D-046): can the export step embed machine-readable "made with AI" marking that survives export, and which EU AI Act duties apply to us? Desk study plus a small test. **Not legal advice**; a lawyer must confirm the points in section 3.
+Decision: [D-062](../inception/decision-log.md). Question (architecture handoff, section 8, spike 7; D-046): can the export step embed machine-readable "made with AI" marking that survives export, and which EU AI Act duties apply to us? Desk study plus a small test. **Not legal advice**; a lawyer must confirm the points in section 3.
 
 **Answer: yes for the file, with one hard rule: marking is the very last step of export.** Any re-encode (resize, convert, a platform upload) strips or breaks it. Embedding costs about 45 ms and 25 KB per image. Test kit: [bs-007-kit/](bs-007-kit/). Not tested here: real Instagram or WhatsApp uploads, and a production signing certificate.
 
