@@ -4,7 +4,7 @@ Newest first. Each entry: id, date, decision, why, alternatives, who decided, st
 
 ### D-060 Flyers, stories and print files come from one Satori template; print route is Satori SVG to PDF (2026-12-16)
 - Status: Active
-- Decision: One template makes the feed flyer, 9:16 story, A4 and A3: Satori and resvg for images, Satori SVG into pdfkit for vector print PDFs (pdf-lib with a TrueType font is the fallback). Minimum art width for A3 is 1536 px, 2048 px preferred. Rendering runs in a worker; production needs at least 1 GB of memory, as a 512 MB plan is too tight.
+- Decision: One template makes the feed flyer, 9:16 story, A4 and A3: Satori and resvg for images, Satori SVG into pdfkit for vector print PDFs (pdf-lib with a TrueType font is the fallback). Art for A3 should be at least about 90 ppi (125 preferred), so ask providers for 2048 px or more on the long side. Rendering runs in a worker; a 512 MB plan is too tight, so production needs a 1 GB plan or child-process rendering (instance size and its monthly cost are still to be chosen).
 - Why: BS-002 spike: sharp correct Italian text, about 3 s per pack on one core, one layout keeps all outputs matching; peak memory 380-510 MB.
 - Decided by: Claude (technical, BS-002)
 

@@ -1,5 +1,7 @@
 # BS-002 Spike 2: flyer compose test
 
+To rerun: `npm i satori @resvg/resvg-js pdfkit svg-to-pdfkit pdf-lib @pdf-lib/fontkit sharp` in an empty folder next to the scripts in [bs-002-code/](bs-002-code/) (font paths inside are for Debian: Inter and Liberation).
+
 Question (architecture handoff, section 8, spike 2): can we compose a phone flyer, a 9:16 story and A4/A3 print files with real Italian text on a small server?
 
 **Answer: yes, with one caution on memory.** Code is throwaway, in [bs-002-code/](bs-002-code/). Run on a 4-core Linux box, Node 22; "small instance" numbers use one pinned core (`taskset -c 0`). Not run on Render itself.
@@ -19,22 +21,22 @@ Italian accents, the euro sign and the typographic apostrophe came out correctly
 ## Print route
 **Route A (Satori SVG to PDF).** Same template as the phone flyer, so the story, feed and print always match, and it is the faster one. Route B is the fallback if a printer wants live fonts. One caution: A4 and A3 use the same 1080-wide layout scaled up, so text stays crisp but the template must be designed in proportions, not pixels.
 
-## Lowest art resolution at A3 (297 mm wide)
-Judged on crops at 150 dpi of the A3 PDF, with synthetic art:
+## Lowest art resolution at A3 (297 x 420 mm)
+Judged on crops at 150 dpi of the A3 PDF, with synthetic **square** art that the template scales to cover the page height (so only about 70% of the art's width lands on the page):
 
-| Art width | Effective ppi at A3 | Look |
+| Square art tested | Effective ppi on the A3 page | Look |
 | --- | --- | --- |
-| 1024 px | ~88 | Visibly soft |
-| 1536 px | ~131 | Acceptable for a poster seen from a distance |
-| 2048 px | ~175 | Good |
+| 1024 px | ~62 | Visibly soft |
+| 1536 px | ~93 | Acceptable for a poster seen from a distance |
+| 2048 px | ~124 | Good |
 
-**Floor: 1536 px on the short side; ask providers for 2048 or more.** Caveat: synthetic geometric art hides softness less than a photo does but a real AI image will show different artefacts, so confirm on real art from the BS-001 winner.
+**Floor: about 90 ppi at A3, which is roughly 1100 px wide by 1550 px tall of visible art; aim for 125 ppi or more (about 1470 x 2080 px).** In practice: ask providers for 2048 px or more on the long side and crop to portrait for print. Caveat: synthetic geometric art, so re-check on real art from the BS-001 winner.
 
 ## Memory and time on a small instance
 - Peak RSS for one full pack (feed, story, A4, A3 and the two route-B PDFs): ~380 MB.
 - 20 renders in a row: 460-510 MB peak, creeping up (native buffers, not the JS heap: capping the JS heap changed nothing; `MALLOC_ARENA_MAX=2` trimmed ~40 MB).
 - Node alone after loading the libraries: ~120 MB.
-- **A 512 MB plan is too tight** once the web server and Postgres client share the process. Use a 1 GB plan (or higher), or render in a short-lived child process that exits after each pack (a fresh process peaks at ~380 MB and gives memory back).
+- **A 512 MB plan is too tight** once the web server and Postgres client share the process. Use a 1 GB plan (or higher; costs more each month), or render in a short-lived child process that exits after each pack (a fresh process peaks at ~380 MB and gives memory back).
 - Time per full pack on one core: about 2.5-3 s with route A only, about 3.5 s with all outputs. Well inside the 60-second first-asset target.
 
 ## Off the request path
@@ -43,12 +45,13 @@ Rendering ran in a worker thread while the main thread measured event-loop stall
 ## Acceptance criteria
 - [x] Feed, 9:16 story, A4 and A3 with sharp, correct Italian text.
 - [x] Peak memory and seconds per render, print route named, lowest A3 art resolution stated (on synthetic art).
-- [x] Rendering runs in a worker thread and the main loop is not blocked (max stall 39 ms).
+- [x] Rendering runs in a worker thread; main-loop timer lag stayed under 40 ms. (Measured as timer lag, not with a real HTTP request.)
 
 ## Not verified
 - Not run on Render (numbers are a pinned core on a dev box, so real CPU may be slower).
 - Real AI art not used; the resolution floor needs a re-check on BS-001's winning provider.
 - No real print proof; vector text is correct in a PDF viewer only.
+- Bleed, crop marks and CMYK were not tried.
 - Only Inter (Latin) was tried; the band's own brand fonts and non-Latin names were not.
 
 ## Proposed follow-ups (for the coordinator to assign ids)
