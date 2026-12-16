@@ -21,13 +21,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
-### BS-051 Show the driver why AI is blocked
-- Why: When a cap stops a call the driver must see why, in their language (BS-018).
-- Acceptance criteria:
-  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
-  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
-- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
-
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -134,6 +127,14 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: D-012, D-050 to D-052 (prototype v3 had the switch). All strings kept out of the code.
 - Status: the switch and all current screens are built (PR 84, D-065). Not yet met: generated copy following the language (no generator until BS-012, which must send the language with the generate request) and accents on a flyer with the bundled fonts (library done in BS-035; no flyer screen yet). Switching reloads the page and clears unfinished forms (BS-049).
 - Spike findings: Satori needs TrueType fonts (OpenType/CFF Inter broke the PDF route); Liberation Sans (TTF) was clean. Accents, euro sign and typographic apostrophe checked in BS-002 (D-060).
+
+### BS-051 Show the driver why AI is blocked
+- Why: When a cap stops a call the driver must see why, in their language (BS-018).
+- Acceptance criteria:
+  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
+  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
+- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
+- Status: built (BS-051): the allowance reports blocked below `MIN_CALL_MICROS` (EUR 0.10, a guess that must stay at or below the smallest real call estimate), and `src/ai/allowance.ts` gives `loadAllowance` and `blockedMessage` (EN/IT). No screen calls them yet: BS-012 to BS-014 must call `loadAllowance` first and show `blockedMessage` instead of starting a job. Recorded edges: a retry across a month boundary counts in the first month; a replay of an already started job passes even when the allowance now reads blocked.
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
