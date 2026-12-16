@@ -21,6 +21,13 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-051 Show the driver why AI is blocked
+- Why: When a cap stops a call the driver must see why, in their language (BS-018).
+- Acceptance criteria:
+  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
+  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
+- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
+
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -299,13 +306,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
   - [ ] Export description strings move into the i18n files (BS-020).
 - Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
-
-### BS-051 Show the driver why AI is blocked
-- Why: When a cap stops a call the driver must see why, in their language (BS-018).
-- Acceptance criteria:
-  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
-  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
-- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
 
 ### BS-052 Check the real client address behind Render
 - Why: The review-link rate limit counts per address; behind Render's proxy it only works if `X-Forwarded-For` carries the real client.

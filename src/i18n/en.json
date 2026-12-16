@@ -156,5 +156,7 @@
   "exp.status.notReviewed": "not reviewed yet",
   "exp.warn": "Not everything is approved: {vetoed} vetoed, {notReviewed} not reviewed yet. You can still export it; the description file marks them as not approved.",
   "exp.anyway": "Export anyway",
-  "exp.download": "Download the folder"
+  "exp.download": "Download the folder",
+  "ai.blocked.band": "You have used this month's AI allowance, so we can't make new material until {date}. Everything you already made is still yours to review and export.",
+  "ai.blocked.global": "AI is paused for everyone for now, so we can't make new material. Everything you already made is still yours to review and export. Please try again later."
 }

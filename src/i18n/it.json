@@ -156,5 +156,7 @@
   "exp.status.notReviewed": "non ancora visto",
   "exp.warn": "Non tutto è approvato: {vetoed} bocciati, {notReviewed} non ancora visti. Puoi esportare lo stesso; il file di descrizione li segna come non approvati.",
   "exp.anyway": "Esporta comunque",
-  "exp.download": "Scarica la cartella"
+  "exp.download": "Scarica la cartella",
+  "ai.blocked.band": "Hai usato il budget AI di questo mese, quindi non possiamo creare nuovo materiale fino al {date}. Tutto ciò che hai già creato resta tuo da rivedere ed esportare.",
+  "ai.blocked.global": "L'AI è in pausa per tutti per ora, quindi non possiamo creare nuovo materiale. Tutto ciò che hai già creato resta tuo da rivedere ed esportare. Riprova più tardi."
 }

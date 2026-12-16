@@ -194,6 +194,17 @@ describe.skipIf(!url)("events, cost and caps", () => {
     expect(await call(a.bandId)).toMatchObject({ ok: true });
   });
 
+  it("reports blocked when less than one call's estimate is left", async () => {
+    const a = await join("e10@example.com");
+    // 1.05 EUR cap, one 1 EUR call: 0.05 EUR is left, below the minimum call estimate.
+    await pool.query("INSERT INTO ai_caps VALUES ($1, 1050000)", [a.bandId]);
+    expect(await call(a.bandId)).toMatchObject({ ok: true });
+    expect(await allowanceFor(pool, a.bandId)).toMatchObject({
+      blocked: true,
+      reason: "band_allowance",
+    });
+  });
+
   it("the global cap blocks everyone, and parallel calls cannot slip past a cap", async () => {
     const a = await join("e6@example.com");
     await pool.query("INSERT INTO ai_caps VALUES ($1, 100000000)", [a.bandId]);
