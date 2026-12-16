@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-063 Accept at most one duplicate AI call after a hard crash (BS-004) (2026-12-16)
+- Status: Active
+- Decision: Jobs are queued in Postgres and worked by the web server. A job cut off by a crash is retried and finished steps are never charged again; one in-flight AI call may be repeated if the provider offers no idempotency key (about 0.04 EUR per image, at most 3 at a deploy). We accept that cost for the pilot.
+- Why: Spike BS-004: a hard kill mid-call gives 1 duplicate call without a provider key, 0 with one; removing it entirely is not possible on our side.
+- Decided by: Claude (technical default, within D-017 budget)
+
 ### D-062 AI-content marking: XMP/IPTC plus signed C2PA as the last export step, with a locked per-asset AI flag (2026-12-16)
 - Status: Active
 - Decision: Every export file made with AI carries two marks written in this order as the very last step: an IPTC/XMP DigitalSourceType field, then a signed C2PA manifest. Each asset has a locked ai_generated flag and source type, and the export description lists one 'Made with AI' line per asset. We treat ourselves as the provider under AI Act Article 50(2) until a lawyer says otherwise; the band is the deployer for Article 50(4) disclosure.

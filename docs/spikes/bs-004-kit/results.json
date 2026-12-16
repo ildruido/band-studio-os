@@ -1,0 +1,164 @@
+{
+  "A_restart_provider_with_idempotency_key": {
+    "jobState": "done",
+    "attempts": 2,
+    "recoveredMsAfterKill": 6097,
+    "ledgerRows": 6,
+    "callsResumedAfterCrash": 1,
+    "providerCharges": 6,
+    "expectedCharges": 6,
+    "doubleCharged": 0
+  },
+  "A_restart_provider_without_idempotency_key": {
+    "jobState": "done",
+    "attempts": 2,
+    "recoveredMsAfterKill": 6105,
+    "ledgerRows": 6,
+    "callsResumedAfterCrash": 1,
+    "providerCharges": 7,
+    "expectedCharges": 6,
+    "doubleCharged": 1
+  },
+  "B_10_campaigns_concurrency_1": {
+    "concurrency": 1,
+    "ratePerSec": null,
+    "providerLatencyMs": 500,
+    "wallSeconds": 30.8,
+    "byState": [
+      {
+        "state": "done",
+        "n": 10,
+        "avg_s": "16.9",
+        "max_s": "30.7",
+        "rl": 0,
+        "max_attempts": 1
+      }
+    ],
+    "providerRequests": 60,
+    "providerCharges": 60,
+    "rateLimited429": 0,
+    "expectedCharges": 60,
+    "costEur": 2.4,
+    "healthRouteMs": {
+      "n": 307,
+      "p50": 1.7,
+      "p95": 2.9,
+      "max": 13.8
+    },
+    "workerMemMB": {
+      "peakMB": 71,
+      "nowMB": 61
+    }
+  },
+  "B_10_campaigns_concurrency_3": {
+    "concurrency": 3,
+    "ratePerSec": null,
+    "providerLatencyMs": 2000,
+    "wallSeconds": 48.3,
+    "byState": [
+      {
+        "state": "done",
+        "n": 10,
+        "avg_s": "26.6",
+        "max_s": "48.2",
+        "rl": 0,
+        "max_attempts": 1
+      }
+    ],
+    "providerRequests": 60,
+    "providerCharges": 60,
+    "rateLimited429": 0,
+    "expectedCharges": 60,
+    "costEur": 2.4,
+    "healthRouteMs": {
+      "n": 481,
+      "p50": 1.5,
+      "p95": 2.3,
+      "max": 5.9
+    },
+    "workerMemMB": {
+      "peakMB": 72,
+      "nowMB": 71
+    }
+  },
+  "B_10_campaigns_concurrency_5": {
+    "concurrency": 5,
+    "ratePerSec": null,
+    "providerLatencyMs": 2000,
+    "wallSeconds": 24.4,
+    "byState": [
+      {
+        "state": "done",
+        "n": 10,
+        "avg_s": "18.3",
+        "max_s": "24.3",
+        "rl": 0,
+        "max_attempts": 1
+      }
+    ],
+    "providerRequests": 60,
+    "providerCharges": 60,
+    "rateLimited429": 0,
+    "expectedCharges": 60,
+    "costEur": 2.4,
+    "healthRouteMs": {
+      "n": 243,
+      "p50": 1.5,
+      "p95": 2.4,
+      "max": 6.4
+    },
+    "workerMemMB": {
+      "peakMB": 72,
+      "nowMB": 61
+    }
+  },
+  "C_rate_limited_provider_2_per_second": {
+    "concurrency": 4,
+    "ratePerSec": 2,
+    "providerLatencyMs": 500,
+    "wallSeconds": 185,
+    "byState": [
+      {
+        "state": "done",
+        "n": 10,
+        "avg_s": "121.5",
+        "max_s": "184.9",
+        "rl": 83,
+        "max_attempts": 1
+      }
+    ],
+    "providerRequests": 143,
+    "providerCharges": 60,
+    "rateLimited429": 83,
+    "expectedCharges": 60,
+    "costEur": 2.4,
+    "healthRouteMs": {
+      "n": 1844,
+      "p50": 1.3,
+      "p95": 2,
+      "max": 5.9
+    },
+    "workerMemMB": {
+      "peakMB": 71,
+      "nowMB": 68
+    }
+  },
+  "D_three_workers_300_jobs": {
+    "jobsDone": 300,
+    "jobsRunMoreThanOnce": 0,
+    "split": [
+      {
+        "worker": "d1",
+        "n": 106
+      },
+      {
+        "worker": "d2",
+        "n": 97
+      },
+      {
+        "worker": "d3",
+        "n": 97
+      }
+    ]
+  }
+}

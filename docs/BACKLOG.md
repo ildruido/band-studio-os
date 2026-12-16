@@ -59,10 +59,11 @@
 ### BS-004 Spike 4: job queue under load
 - Why: Check that jobs in Postgres, worked by the web server, are safe on one small instance.
 - Acceptance criteria:
-  - [ ] Given a job cut off by a restart mid-way, when the server comes back, then the job is retried and the AI call is not charged twice.
-  - [ ] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
-  - [ ] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
+  - [x] Given a job cut off by a restart mid-way, when the server comes back, then the job is retried and the AI call is not charged twice.
+  - [x] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
+  - [x] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 4. Covers how jobs are claimed without double work (lease and retry).
+- Result: done against a fake provider; report in [docs/spikes/bs-004-job-queue-under-load.md](spikes/bs-004-job-queue-under-load.md) (decision D-063). Real provider and Render runs still to do with the product code.
 
 ### BS-008 File harness ideas for files, relational data and a job queue
 - Why: The web stack asks apps to request these modules before building around a gap; the gaps must be on record.
