@@ -31,7 +31,7 @@ export function saveLang(lang: Lang, store?: Pick<Storage, "setItem">): void {
   try {
     (store ?? localStorage).setItem(STORE_KEY, lang);
   } catch {
-    /* storage blocked: the choice lasts until the page closes */
+    /* storage blocked: the choice is not kept */
   }
 }
 

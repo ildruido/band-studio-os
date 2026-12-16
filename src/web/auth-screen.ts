@@ -12,6 +12,7 @@ import {
   signup,
 } from "./auth";
 import { t } from "../i18n";
+import { langSwitch } from "./lang-switch";
 import { inviteFromHash } from "./route";
 import "./auth.css";
 
@@ -89,7 +90,7 @@ export async function requireSignIn(mode: "invite" | "open" = "invite"): Promise
     submit,
     ...(open ? [el("p", {}, toggle)] : []),
   );
-  const wrap = el("main", { className: "wrap auth-wrap" }, form);
+  const wrap = el("main", { className: "wrap auth-wrap" }, langSwitch(), form);
   document.body.replaceChildren(wrap);
   email.focus();
 

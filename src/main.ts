@@ -1,28 +1,13 @@
 import "./style.css";
-import { getLang, initialLang, loadLang, saveLang, setLang, t, type Lang } from "./i18n";
+import { initialLang, loadLang, setLang, t } from "./i18n";
+import { langSwitch } from "./web/lang-switch";
 import { startPlatform } from "./platform";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 setLang(initialLang(loadLang(), navigator.languages));
 
-// The language switch: saves the choice on this device and reloads, so every screen redraws in it.
-const switcher = $("lang-switch");
-switcher.setAttribute("role", "group");
-switcher.setAttribute("aria-label", t("lang.label"));
-for (const lang of ["en", "it"] as const satisfies readonly Lang[]) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = t(`lang.${lang}`);
-  b.lang = lang;
-  b.setAttribute("aria-pressed", String(getLang() === lang));
-  b.onclick = () => {
-    if (getLang() === lang) return;
-    saveLang(lang);
-    location.reload();
-  };
-  switcher.append(b);
-}
+$("lang-switch").replaceWith(langSwitch());
 
 // Picks the platform for this build (the artifact runtime or the web server) and, on the web,
 // shows the sign-in screen first. Everything the app needs from its host goes through getPlatform().
