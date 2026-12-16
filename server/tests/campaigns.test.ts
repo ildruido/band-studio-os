@@ -47,6 +47,7 @@ describe("validateGig", () => {
     };
     expect(bad({ ticketUrl: "javascript:alert(1)" })).toEqual(["ticketUrl:invalid"]);
     expect(bad({ time: "25:00" })).toEqual(["time:invalid"]);
+    expect(bad({ date: "2099-13-01" })).toEqual(["date:invalid"]);
     expect(bad({ date: "2027-02-30" })).toEqual(["date:invalid"]);
     expect(bad({ date: "2020-01-01" })).toEqual(["date:past"]);
   });
@@ -148,6 +149,24 @@ describe.skipIf(!url)("campaigns api", () => {
     expect(locked.status).toBe(409);
     expect((await locked.json()).error.code).toBe("gig_locked");
     expect((await (await call(`/api/campaigns/${made.id}`, {}, a)).json()).venue).toBe("Alcatraz");
+  });
+
+  it("lets a saved gig whose date has passed still be edited, but not moved to a past date", async () => {
+    const a = await join("f@example.com");
+    const made = await (await call("/api/campaigns", json("POST", gig), a)).json();
+    await pool.query("UPDATE campaigns SET gig_date = '2020-01-01' WHERE id = $1", [made.id]);
+    const keep = await call(
+      `/api/campaigns/${made.id}`,
+      json("PUT", { ...gig, date: "2020-01-01", venue: "Old" }),
+      a,
+    );
+    expect(keep.status).toBe(200);
+    const move = await call(
+      `/api/campaigns/${made.id}`,
+      json("PUT", { ...gig, date: "2021-01-01" }),
+      a,
+    );
+    expect(move.status).toBe(400);
   });
 
   it("keeps one band's gigs from another band", async () => {

@@ -10,6 +10,7 @@ test.describe("enter a gig (BS-011)", () => {
   }) => {
     await signUp(page);
     await page.getByRole("button", { name: "Add a gig" }).click();
+    await expect(page.getByLabel("Support acts")).toHaveValue("");
     await page.getByLabel("Venue").fill("Circolo Magnolia");
     await page.getByRole("button", { name: "Save gig" }).click();
     const alert = page.locator("#gig-form").getByRole("alert");

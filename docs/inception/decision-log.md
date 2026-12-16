@@ -4,7 +4,7 @@ Newest first. Each entry: id, date, decision, why, alternatives, who decided, st
 
 ### D-064 Gig entry rules (BS-011) (2026-12-16)
 - Status: Active
-- Decision: Required: venue, city, date, time, one-line message, and at least a ticket link or a price (free entry is typed as a price). Support acts are optional. A date more than a day in the past is refused. A gig is editable until its pack starts generating, then locked.
+- Decision: Required: venue, city, date, time, one-line message, and at least a ticket link or a price (free entry is typed as a price). Support acts are optional. A date more than a day in the past is refused (a saved gig keeps its own date when edited). A gig is editable until its pack starts generating, then locked.
 - Why: The pack text and flyer need these facts; free or door-only gigs have no link, and a bad date is the commonest typo.
 - Decided by: Claude (BS-011), within the backlog item's wording; Ale can change
 

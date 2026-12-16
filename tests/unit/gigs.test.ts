@@ -21,7 +21,7 @@ describe("gig messages", () => {
   it("names the field in English and Italian", () => {
     expect(fieldMessage({ field: "city", code: "missing" })).toBe("City is required.");
     setLang("it");
-    expect(fieldMessage({ field: "city", code: "missing" })).toBe("Città è obbligatorio.");
+    expect(fieldMessage({ field: "city", code: "missing" })).toBe("Campo obbligatorio: Città.");
     expect(fieldMessage({ field: "ticket", code: "missing" })).toContain("biglietti");
   });
   it("carries the server's field list on a 400 and says when the gig is locked", async () => {

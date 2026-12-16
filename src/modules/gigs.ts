@@ -66,7 +66,7 @@ export async function mount(root: HTMLElement): Promise<void> {
     const acts = el("textarea", {
       name: "supportActs",
       rows: 3,
-      value: gig?.supportActs.join("\n"),
+      value: gig?.supportActs.join("\n") ?? "",
     });
     const message = input("message", "gig.message", "text", gig?.message);
     const errors = el("div", { className: "gig-error", role: "alert" });

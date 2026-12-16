@@ -31,6 +31,7 @@ const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 export function validateGig(
   raw: unknown,
   today = new Date(),
+  opts: { allowPast?: boolean } = {},
 ): { ok: true; gig: GigInput } | { ok: false; errors: FieldError[] } {
   const b = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const gig: GigInput = {
@@ -56,10 +57,15 @@ export function validateGig(
   if (!gig.date) errors.push({ field: "date", code: "missing" });
   else {
     const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(gig.date);
-    const real = d && new Date(`${gig.date}T00:00:00Z`).toISOString().startsWith(gig.date);
+    const parsed = d ? new Date(`${gig.date}T00:00:00Z`) : null;
+    const real =
+      parsed && !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(gig.date);
     if (!real) errors.push({ field: "date", code: "invalid" });
     // Pre-gig: a date before yesterday (UTC) is a typo; one day of slack covers every time zone.
-    else if (gig.date < new Date(today.getTime() - 86_400_000).toISOString().slice(0, 10))
+    else if (
+      !opts.allowPast &&
+      gig.date < new Date(today.getTime() - 86_400_000).toISOString().slice(0, 10)
+    )
       errors.push({ field: "date", code: "past" });
   }
   if (!gig.time) errors.push({ field: "time", code: "missing" });
@@ -199,7 +205,15 @@ const factory: ModuleFactory = ({ pool }) => ({
     });
 
     app.put("/:id", async (c) => {
-      const v = validateGig(await c.req.json().catch(() => null));
+      const body = await c.req.json().catch(() => null);
+      // A date already saved stays editable once it has passed (the pack may never have been made).
+      const cur = await pool.query<{ d: string }>(
+        "SELECT to_char(gig_date, 'YYYY-MM-DD') AS d FROM campaigns WHERE id = $1 AND band_id = $2",
+        [c.req.param("id"), c.get("band").id],
+      );
+      const v = validateGig(body, new Date(), {
+        allowPast: cur.rows[0]?.d === (body as { date?: unknown } | null)?.date,
+      });
       if (!v.ok) return invalid(c, v.errors);
       const g = v.gig;
       // The lock is in the same statement as the write, so a pack starting at the same moment
