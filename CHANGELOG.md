@@ -8,6 +8,7 @@
 
 ### Added
 
+- If the export download fails (server error or lost signal), the driver now sees a plain message in English or Italian on the export page and can tap Download again, instead of the browser's error page (BS-053).
 - When the monthly AI allowance (the band's own, or the global pause) stops a request, the driver now gets one plain message in English or Italian saying which limit it was and when it resets, and the allowance reports "blocked" as soon as less than one call's cost is left, instead of failing at the first call. The message is ready; the screens that ask for AI (BS-012 to BS-014) will show it (BS-051).
 - The driver can export a gig as one downloadable folder: images, print PDFs, a captions file, a suggested posting schedule and a description file listing each asset with its format, caption, schedule, approval and "made with AI" flag, in English or Italian. It always works, whatever bandmates answered: if something is vetoed or not yet reviewed, one plain warning shows first ("Export anyway"), and the description marks those assets as NOT APPROVED. Every AI image and PDF is marked as made with AI as the very last step (BS-017). Nothing can be exported until the pack feature (BS-013) makes the files.
 - A bandmate who opens a review link gives their first name once, then approves each asset with one tap, or says No with two taps (four quick reasons or a few typed words, all optional). They can change their answer, and the screen says what No does. The driver sees each answer with the reason, and nothing is ever blocked (BS-016).

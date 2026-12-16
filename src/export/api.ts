@@ -36,3 +36,33 @@ export async function loadExportSummary(
 /** The address that downloads the folder. The page navigates to it, so the phone saves the file. */
 export const downloadUrl = (campaignId: string, lang: "en" | "it") =>
   `/api/exports/campaigns/${encodeURIComponent(campaignId)}/download?lang=${lang}`;
+
+export type ExportFile = { ok: true; blob: Blob; filename: string } | { ok: false };
+
+/** The file name the server suggests, or a safe fallback. */
+export function filenameFrom(disposition: string | null): string {
+  const m = /filename="([^"\\/]+)"/.exec(disposition ?? "");
+  return m?.[1] ?? "band-export.zip";
+}
+
+/**
+ * Fetches the folder so a failure (server error, lost signal) can be told to the driver in their
+ * own language instead of showing the browser's error page (BS-053).
+ */
+export async function fetchExport(
+  campaignId: string,
+  lang: "en" | "it",
+  f: Fetch = fetch,
+): Promise<ExportFile> {
+  try {
+    const r = await f(downloadUrl(campaignId, lang), { credentials: "same-origin" });
+    if (!r.ok) return { ok: false };
+    return {
+      ok: true,
+      blob: await r.blob(),
+      filename: filenameFrom(r.headers.get("content-disposition")),
+    };
+  } catch {
+    return { ok: false };
+  }
+}

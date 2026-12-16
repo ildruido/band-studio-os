@@ -149,6 +149,7 @@
   "exp.title": "Export",
   "exp.back": "Back to gigs",
   "exp.err.load": "We could not load the export. Try again in a moment.",
+  "exp.err.download": "The folder could not be made. Check your connection and tap Download again.",
   "exp.empty": "Nothing to export yet: this gig has no finished files.",
   "exp.noFile": "no file yet",
   "exp.status.approved": "approved",
