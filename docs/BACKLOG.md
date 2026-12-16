@@ -49,6 +49,14 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: MVP capability 1. The stack's invite-only mode (`SIGN_IN_MODE=invite`, already set). Bands, gigs, assets, decisions and costs are Postgres tables of our own, not the stack's document store (architecture handoff section 3). Needs the deep reviewer before release.
 - Spike findings: data model carries the AI flag fields on assets (`ai_generated`, `ai_source_type`, provider id, date; locked, set by the worker; D-062). Jobs live in one Postgres `jobs` table (D-063), created here with the first tables.
 
+### BS-011 Enter a gig
+- Why: The driver types the gig once and everything in the pack is built from it.
+- Acceptance criteria:
+  - [ ] Given the driver is signed in, when they enter venue, city, date and time, ticket link or price, support acts and a one-line message, then the gig is saved as a campaign at the pre-gig stage.
+  - [ ] Given a missing required field, then the form says which one and nothing is saved.
+  - [ ] The gig can be edited before the pack is generated.
+- Notes: MVP capability 3. Typed fields, no venue database. Campaign has a stage (pre-gig now, post-gig later).
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -85,14 +93,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Works at 360 px wide on a phone.
 - Notes: MVP capability 2 (mvp.md, D-006). Reference-image rules D-044. Depends on BS-003 (storage), BS-009 (sign-in and band). Tests H-01.
 - Spike findings: reference images go through the file module (D-059): the app signs only up to the size limit, then checks the real size after upload and deletes anything oversize. Direct phone upload is unproven (BS-037), so build the server-upload route first.
-
-### BS-011 Enter a gig
-- Why: The driver types the gig once and everything in the pack is built from it.
-- Acceptance criteria:
-  - [ ] Given the driver is signed in, when they enter venue, city, date and time, ticket link or price, support acts and a one-line message, then the gig is saved as a campaign at the pre-gig stage.
-  - [ ] Given a missing required field, then the form says which one and nothing is saved.
-  - [ ] The gig can be edited before the pack is generated.
-- Notes: MVP capability 3. Typed fields, no venue database. Campaign has a stage (pre-gig now, post-gig later).
 
 ### BS-012 Walking skeleton: generate and view one flyer
 - Why: Prove the whole path works once on a phone: identity and gig in, a flyer with real text out, stored, with its cost.
