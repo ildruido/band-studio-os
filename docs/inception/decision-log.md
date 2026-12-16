@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-060 Flyers, stories and print files come from one Satori template; print route is Satori SVG to PDF (2026-12-16)
+- Status: Active
+- Decision: One template makes the feed flyer, 9:16 story, A4 and A3: Satori and resvg for images, Satori SVG into pdfkit for vector print PDFs (pdf-lib with a TrueType font is the fallback). Minimum art width for A3 is 1536 px, 2048 px preferred. Rendering runs in a worker; production needs at least 1 GB of memory, as a 512 MB plan is too tight.
+- Why: BS-002 spike: sharp correct Italian text, about 3 s per pack on one core, one layout keeps all outputs matching; peak memory 380-510 MB.
+- Decided by: Claude (technical, BS-002)
+
 ### D-057 Approvals never block: the driver can always export or publish (2026-12-16)
 - Status: Active
 - Decision: Bandmate approval is advice, not a gate. The driver can always export, publish or force any step, whether bandmates approved, vetoed or never answered. Approvals and vetoes are recorded and shown, and an export notes which assets were not approved. This supersedes D-040's rule that any veto blocks and that the server refuses to export unapproved assets. Review links, first names and the decision record stay as in D-040.

@@ -8,6 +8,13 @@
 ## In progress
 
 ## To test
+### BS-002 Spike 2: flyer compose test
+- Why: Show we can produce a good phone flyer, a 9:16 story and A4 and A3 print files with real Italian text on a small server.
+- Acceptance criteria:
+  - [ ] Given art, a band name with Italian accents and gig details, when the compose test runs, then a feed flyer, a 9:16 story and A4 and A3 PDFs come out with the text as sharp, correct text.
+  - [ ] The report gives peak memory and seconds per render on a small instance, names the print route, and states the lowest art resolution that looks acceptable at A3.
+  - [ ] Rendering runs off the request path (worker thread) and a request is not blocked while it renders.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 2. Satori and resvg for images, a PDF library for print (try two).
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
@@ -17,14 +24,6 @@
   - [ ] Given a band brief with a "never like this" list, when each provider is tried, then the report says how well it followed the list.
   - [ ] The report names a first-choice and a fallback provider, or says none is good enough, and gives a rough AI cost per campaign.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). Question and context: docs/inception/architecture-handoff.md section 8, spike 1. Spends from the AI budget of the 100 EUR a month (D-017). Feeds the blind output test (E2) and AI cost per campaign (H-06). Tests H-01.
-
-### BS-002 Spike 2: flyer compose test
-- Why: Show we can produce a good phone flyer, a 9:16 story and A4 and A3 print files with real Italian text on a small server.
-- Acceptance criteria:
-  - [ ] Given art, a band name with Italian accents and gig details, when the compose test runs, then a feed flyer, a 9:16 story and A4 and A3 PDFs come out with the text as sharp, correct text.
-  - [ ] The report gives peak memory and seconds per render on a small instance, names the print route, and states the lowest art resolution that looks acceptable at A3.
-  - [ ] Rendering runs off the request path (worker thread) and a request is not blocked while it renders.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 2. Satori and resvg for images, a PDF library for print (try two).
 
 ### BS-003 Spike 3: storage and signed links
 - Why: Confirm file storage works from the server and from real phones before the build depends on it.
