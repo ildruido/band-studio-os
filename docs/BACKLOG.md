@@ -125,28 +125,28 @@
 - Notes: MVP capability 5. Every version records the prompt, the provider, the cost, the files and who created it.
 
 ### BS-015 Share the pack for approval by private link
-- Why: Bandmates approve without an account, and the driver stays in control of who has the link.
+- Why: Bandmates give their view without an account, and the driver stays in control of who has the link.
 - Acceptance criteria:
   - [ ] Given a campaign, when the driver creates a review link, then it is long, random, stored only as a hash, valid 30 days and tied to that campaign only.
   - [ ] Given a link, when the driver revokes it, then it stops working at once.
   - [ ] The driver can see who approved or vetoed and when.
-- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Default to revisit with Ale: every invited bandmate must approve and any veto blocks (D-040); a band with no invited bandmate needs the driver's own approval, to confirm with Ale.
+- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Approvals never block (D-057): the driver can always export or publish.
 
 ### BS-016 Bandmate approves or vetoes each asset
 - Why: Approval is one tap on a phone, and a veto leads to a quick fix.
 - Acceptance criteria:
   - [ ] Given a review link on a phone, when a bandmate opens it, then they give a first name once and see each asset.
   - [ ] Given an asset, when they approve it, then the decision is saved with their name and time.
-  - [ ] Given a veto, then a short note is required and one revision is started.
+  - [ ] Given a veto, then a short note is required, the driver is told, and they can ask for one revision. The veto never blocks anything (D-057).
 - Notes: MVP capability 6, H-05. Depends on the review-link item.
 
-### BS-017 Export only approved assets as a ready-to-post folder
-- Why: Nothing leaves the app unapproved, and the driver can post by hand.
+### BS-017 Export a ready-to-post folder, with approval status
+- Why: The driver can always export and post by hand, and sees which assets bandmates have not approved (D-057).
 - Acceptance criteria:
-  - [ ] Given every asset approved, when the driver exports, then they download a folder with images, print PDFs, a captions file, a suggested posting schedule and a description file.
-  - [ ] Given any asset not approved or vetoed, when export is requested, then the server refuses to build the bundle (proved by an automated test, not by a disabled button).
+  - [ ] Given a campaign, when the driver exports (whatever bandmates answered, including nothing), then they download a folder with images, print PDFs, a captions file, a suggested posting schedule and a description file.
+  - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
   - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
-- Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040). Deep review before release.
+- Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
 
 ### BS-018 Log events and AI cost, with caps
 - Why: The success metrics must be readable and AI spend must never run away.

@@ -34,7 +34,7 @@ Read by the app-studio harness skills and its health check.
 ### Domain rules
 
 - Authenticity first: generated material amplifies the band's own identity, never generic corporate polish.
-- Human in the loop: nothing is exported or published without a band member's approval, enforced on the server.
+- Human in the loop: the app never publishes on its own; the driver, a band member, decides every export or publish. Bandmate approvals are recorded and shown but never block, and the driver can always override (D-057).
 - No raw media (images, audio) in analytics events. EU hosting; a band's data is deletable on request.
 - AI public use: not needed while sign-in is invite-only; decide before open sign-up.
 

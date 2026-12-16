@@ -12,7 +12,7 @@ Four design choices carry the product:
 
 1. **Code lays out the page; AI makes the art and the words.** The AI draws the background art and writes the captions. A program places the band name, date, venue and ticket link as real text on the flyer. This keeps dates and venue names correct, gives us print-ready files, and keeps the band's own fonts and colours. AI image models still garble text, so we do not rely on them for it.
 2. **The AI provider is swappable.** Image generation goes through one small adapter. Prices, quality and licence terms move fast, so we pick the provider in a bake-off (spike 1), not today, and can change it later.
-3. **The approval gate lives on the server.** The server refuses to build an export containing any asset that is not approved. It is not a button state in the page.
+3. **Approvals are recorded on the server and never block (D-057).** The server stores every approve and veto with name and time. The driver can always export or publish, approved or not; the export notes which assets were not approved. (Earlier text here, from D-040, had the server refuse unapproved exports; Ale replaced that on 2026-12-16.)
 4. **Export is the first connector.** The export bundle is a folder plus a small description file. Later connectors (posting, scheduling, reach partners) read the same approved bundle. That is how "export-only now, connectors later" stays true without a rebuild.
 
 **Cost:** about 13 to 18 EUR a month fixed (hosting, database, domain, storage) leaves about 80 EUR for AI generation and the spikes, enough for roughly 25 to 80 campaigns a month at the assumed 1 to 3 EUR each. That is enough for the pilot and is *Not yet measured*; spike 1 measures it.
@@ -39,7 +39,7 @@ Sign-in, light identity setup, gig setup, pack generation (flyer, stories, feed 
 | Asset version | One generated attempt of an asset | Records the text prompt, the provider, the cost, the files and who created it |
 | Review link | An unguessable link for one campaign | Gives a bandmate access to that campaign only |
 | Decision | One approve or veto on one asset version, with an optional note | The proof for the approval gate |
-| Export bundle | The approved assets, the captions file and a posting schedule | Built only from approved asset versions |
+| Export bundle | The chosen assets, the captions file and a posting schedule | Built from the driver's chosen asset versions; each is marked approved, vetoed or not yet reviewed (D-057) |
 | Event | A measurement fact (campaign started, asset generated, and so on) | Never contains images or audio |
 | Cost entry | What one AI call cost | Written for every call, from the first |
 | Job | A queued piece of generation work | Lets the page show progress and survive a restart |
@@ -51,7 +51,7 @@ Sign-in, light identity setup, gig setup, pack generation (flyer, stories, feed 
 3. **Generate the pack.** The server queues one job per asset. For each: the text model (through our adapter) writes copy; the image model draws the art; a layout program composes the finished flyer or story from a template, the art and the typed gig details; the result is stored and a cost entry is written. The page polls for progress.
 4. **Curate.** Pick a variant, regenerate one asset (a new job), edit the text (re-composed without a new AI call, which is cheap).
 5. **Share for approval.** The driver sends one link (by chat). A bandmate opens it on a phone, gives a first name once, and approves or vetoes each asset. A veto needs a short note and starts one revision.
-6. **Export.** The server checks every asset is approved, then builds the bundle: images, print PDFs, captions file, suggested schedule. The driver downloads it and posts by hand.
+6. **Export.** The driver can export at any time (D-057); the server builds the bundle: images, print PDFs, captions file, suggested schedule. The driver downloads it and posts by hand.
 
 ## 3. Direction and options
 
@@ -279,7 +279,7 @@ Defaults let work start. Items marked **product** or **legal** are Ale's to revi
 
 | Question | Default we proceed with | Settled by |
 | --- | --- | --- |
-| **Product:** who must approve an asset before export? | At least one band member's approval (the driver counts as one); every invited bandmate must approve, and any veto blocks | Pilot (reviewer completion); Ale may revise |
+| **Product:** who must approve an asset before export? | Nobody: approvals never block and the driver can always override (D-057, decided by Ale) | Decided |
 | Reference images: upload or paste a link? | Upload (up to five), under the five conditions of D-044 (rights sentence, agreeing members only, photographer credit, removal route, 12-month deletion) | Decided (D-044, R-008) |
 | Which image provider and prompt style? | Decided by spike 1 | Spike 1 |
 | **Legal:** who is the data controller, and what is the legal form? | Decided (D-043): Ale as an individual, for now. A privacy notice and a data list are still needed **before the first pilot band** | Ale, before the pilot |
