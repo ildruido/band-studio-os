@@ -1,6 +1,7 @@
 // The English / Italiano switch (BS-019). Saves the choice on this device and reloads, so every
 // screen redraws in it. Used on the sign-in screen and at the top of the app.
 import { getLang, saveLang, t, type Lang } from "../i18n";
+import { saveDrafts } from "./draft";
 
 export function langSwitch(): HTMLElement {
   const box = document.createElement("div");
@@ -15,8 +16,11 @@ export function langSwitch(): HTMLElement {
     b.lang = lang;
     b.setAttribute("aria-pressed", String(getLang() === lang));
     b.onclick = () => {
-      if (getLang() === lang) return;
+      // Always save the choice: a second tab that still shows the old language must be able to
+      // set it again, even though its own page already looks right.
       saveLang(lang);
+      if (getLang() === lang) return;
+      saveDrafts(); // an unfinished form comes back after the reload
       location.reload();
     };
     box.append(b);

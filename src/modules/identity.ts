@@ -7,6 +7,7 @@ import {
   saveMessage,
   shrinkSize,
   splitList,
+  removeMessage,
   uploadMessage,
 } from "../identity/api";
 import { getPlatform } from "../platform";
@@ -89,6 +90,15 @@ export async function mount(root: HTMLElement): Promise<void> {
     renderImages();
   };
 
+  /** Reads the saved images again after the server said our list was out of date. */
+  async function refreshImages() {
+    const fresh = await api.load().catch(() => null);
+    if (fresh) {
+      current = { ...current, images: fresh.images, limits: fresh.limits };
+      renderImages();
+    }
+  }
+
   function renderImages() {
     imageList.replaceChildren(
       ...current.images.map((img, index) => {
@@ -104,8 +114,10 @@ export async function mount(root: HTMLElement): Promise<void> {
             current = r.value;
             renderImages();
           } else {
-            imageMsg.textContent = uploadMessage(r.status, r.code);
+            imageMsg.textContent = removeMessage(r.status);
             remove.disabled = false;
+            // Already gone (another tab or device): reload the list so the count is right.
+            if (r.status === 404) await refreshImages();
           }
         });
         return el(
@@ -150,7 +162,11 @@ export async function mount(root: HTMLElement): Promise<void> {
         credit.value = "";
         rights.checked = false;
         renderImages();
-      } else imageMsg.textContent = uploadMessage(r.status, r.code);
+      } else {
+        imageMsg.textContent = uploadMessage(r.status, r.code);
+        // At the limit: the list on screen was out of date, so show the real images.
+        if (r.status === 409) await refreshImages();
+      }
     } catch {
       imageMsg.textContent = t("identity.err.type");
     }

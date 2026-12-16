@@ -21,13 +21,15 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
-### BS-048 Identity policy fixes
-- Why: Small gaps in the identity form left by BS-010 touch consent and versioning.
+### BS-049 Small UI polish
+- Why: A set of rough edges found in review, none blocking.
 - Acceptance criteria:
-  - [ ] Given the rights sentence at upload, then it also names the D-044 exclusions (fans, crowds, minors, other people's artwork).
-  - [ ] Given a band rename, then the identity version changes like any other identity edit.
-  - [ ] Given the identity routes, then they have a rate limit.
-- Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
+  - [ ] Ticket link on a gig shows as a tappable link; the past-date error and long form labels read well (BS-011).
+  - [ ] Switching language keeps an unfinished gig form or sign-in fields; a second tab saves the choice (BS-019).
+  - [ ] A failed identity image removal shows the right message, and duplicates are counted after removal (BS-010).
+  - [ ] "Change my answer" on the review page takes effect without a new answer, and the name check matches the server (BS-016).
+  - [ ] Amber status text in the export screen has enough contrast in dark mode (BS-017).
+- Notes: Check each at 360 px in English and Italian.
 
 ### BS-040 Check which providers accept an idempotency key
 - Why: Without one, a hard crash can cost one duplicate AI call (about 0.04 EUR for an image, D-063).
@@ -164,6 +166,15 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given the production Docker image on node:22-slim, then the flyer renders with the bundled fonts and a marked PNG verifies, and the C2PA library loads lazily so startup does not fail without it.
 - Notes: From BS-020 and BS-035. Not run on Render; sizing is BS-033.
 - Status: done. `bash server/smoke/docker-smoke.sh` builds the image and checks both criteria; it passed on node:22-slim (Debian, Node 22). It found one real problem: the C2PA library was loaded at start-up, so a machine that cannot load it would have stopped the whole server. It now loads on first use. Not on Render; no CI job runs it yet (needs Docker and Docker Hub access).
+
+### BS-048 Identity policy fixes
+- Why: Small gaps in the identity form left by BS-010 touch consent and versioning.
+- Acceptance criteria:
+  - [ ] Given the rights sentence at upload, then it also names the D-044 exclusions (fans, crowds, minors, other people's artwork).
+  - [ ] Given a band rename, then the identity version changes like any other identity edit.
+  - [ ] Given the identity routes, then they have a rate limit.
+- Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
+- Status: built (PR 93). Rights wording names the D-044 exclusions (EN, IT); a band rename makes a new identity version once an identity exists; identity writes limited to 60 a minute per band (reads are free).
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
@@ -304,16 +315,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given a 20 MB export, then peak memory stays well below today's figure and the number is recorded.
   - [ ] Existing rows are moved without loss.
 - Notes: From BS-010 and BS-017. D-059. Needs BS-037. Do before the first pilot band.
-
-### BS-049 Small UI polish
-- Why: A set of rough edges found in review, none blocking.
-- Acceptance criteria:
-  - [ ] Ticket link on a gig shows as a tappable link; the past-date error and long form labels read well (BS-011).
-  - [ ] Switching language keeps an unfinished gig form or sign-in fields; a second tab saves the choice (BS-019).
-  - [ ] A failed identity image removal shows the right message, and duplicates are counted after removal (BS-010).
-  - [ ] "Change my answer" on the review page takes effect without a new answer, and the name check matches the server (BS-016).
-  - [ ] Amber status text in the export screen has enough contrast in dark mode (BS-017).
-- Notes: Check each at 360 px in English and Italian.
 
 ### BS-050 Test and docs tidy-up
 - Why: Review nits that keep the tests honest and the API notes complete.

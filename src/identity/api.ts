@@ -61,3 +61,10 @@ export function uploadMessage(status: number, code?: string): string {
   if (status === 409) return t("identity.err.limit");
   return t("identity.err.upload");
 }
+
+/** Why removing an image failed (not the upload messages: "couldn't add" would be the wrong thing to say). */
+export function removeMessage(status: number): string {
+  if (status === 0) return t("identity.err.offline");
+  if (status === 404) return t("identity.err.removeGone");
+  return t("identity.err.remove");
+}

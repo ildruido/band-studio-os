@@ -74,7 +74,7 @@ export async function mountReviewPage(token: string): Promise<void> {
     e.preventDefault();
     const v = input.value.replace(/\s+/g, " ").trim();
     // eslint-disable-next-line no-control-regex
-    if (!v || v.length > 40 || /[\u0000-\u001f<>]/.test(v)) {
+    if (!v || v.length > 40 || /[\u0000-\u001f\u007f<>]/.test(v)) {
       err.textContent = t("rev.page.nameBad");
       return;
     }
@@ -83,6 +83,7 @@ export async function mountReviewPage(token: string): Promise<void> {
     gate.hidden = true;
     list.hidden = false;
     // Answers given earlier under this name come back, so a second phone starts where they left off.
+    changing.clear();
     for (const k of Object.keys(mine)) delete mine[k]; // the last name's answers are not this one's
     draw();
     void openReview(token, undefined, v).then((o) => {
@@ -91,6 +92,8 @@ export async function mountReviewPage(token: string): Promise<void> {
     });
   };
 
+  // Assets where "Change my answer" is open: the saved answer stays until a new one is sent.
+  const changing = new Set<string>();
   let busy = false;
   const send = async (
     a: ReviewAsset,
@@ -106,6 +109,7 @@ export async function mountReviewPage(token: string): Promise<void> {
     list.querySelectorAll("button").forEach((x) => (x.disabled = false));
     if (res === "saved") {
       mine[a.id] = decision;
+      changing.delete(a.id);
       return draw();
     }
     if (res === "gone") return void location.reload(); // shows the "does not work" page
@@ -117,20 +121,29 @@ export async function mountReviewPage(token: string): Promise<void> {
     const note = el("p", { role: "alert", className: "gig-error" });
     const done = mine[a.id];
     if (done) {
-      const change = el("button", { type: "button", className: "link" }, t("rev.page.change"));
-      change.onclick = () => {
-        delete mine[a.id];
-        draw();
-      };
       box.append(
         el(
           "p",
           { className: `rv-said rv-${done}` },
           t(done === "approve" ? "rev.page.saidOk" : "rev.page.saidNo"),
         ),
-        change,
       );
-      return box;
+      if (!changing.has(a.id)) {
+        const change = el("button", { type: "button", className: "link" }, t("rev.page.change"));
+        change.onclick = () => {
+          changing.add(a.id);
+          draw();
+        };
+        box.append(change);
+        return box;
+      }
+      // Open for a new answer; leaving it as is keeps the saved one.
+      const keep = el("button", { type: "button", className: "link" }, t("rev.page.keep"));
+      keep.onclick = () => {
+        changing.delete(a.id);
+        draw();
+      };
+      box.append(keep);
     }
     const ok = el("button", { type: "button", className: "rv-ok" }, t("rev.page.ok"));
     const no = el("button", { type: "button", className: "rv-no" }, t("rev.page.no"));

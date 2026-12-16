@@ -12,6 +12,7 @@ import {
   signup,
 } from "./auth";
 import { t } from "../i18n";
+import { registerDraft, takeDraft } from "./draft";
 import { langSwitch } from "./lang-switch";
 import { inviteFromHash } from "./route";
 import "./auth.css";
@@ -79,6 +80,16 @@ export async function requireSignIn(mode: "invite" | "open" = "invite"): Promise
     email.focus();
   });
   show();
+  // The language switch reloads the page: the typed email (never the password) comes back.
+  registerDraft("signin", () => ({ email: email.value, creating }));
+  const kept = takeDraft<{ email: string; creating: boolean }>("signin");
+  if (kept) {
+    email.value = kept.email;
+    if (open && kept.creating !== creating) {
+      creating = kept.creating;
+      show();
+    }
+  }
   const form = el(
     "form",
     { className: "auth-card" },
