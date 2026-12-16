@@ -31,6 +31,16 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-016 Bandmate approves or vetoes each asset
+- Why: Approval is one tap on a phone, and a veto leads to a quick fix.
+- Acceptance criteria:
+  - [ ] Given a review link on a phone, when a bandmate opens it, then they give a first name once and see each asset.
+  - [ ] Given an asset, when they approve it, then the decision is saved with their name and time.
+  - [ ] Given a veto, then a short reason is optional (D-061), the driver is told, and they can ask for one revision. The veto never blocks anything (D-057).
+  - Status: the veto is saved and shown to the driver with its reason; the "ask for one revision" action moves to BS-014 (regenerate), which needs an image key.
+- Notes: MVP capability 6, H-05. Depends on the review-link item.
+- Spike findings: first name asked once and remembered; OK is one tap, No is two (sheet with four reason chips); the reason is optional (D-061, supersedes the required note above). Add a "Change my answer" link and one line saying what No triggers; keep the asset visible above the veto sheet. One decision per reviewer per asset, newest wins. Real-phone check still owed (BS-036).
+
 ### BS-020 Mark generated images as made with AI
 - Why: EU labelling rules apply from launch (D-046).
 - Acceptance criteria:
@@ -158,15 +168,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an edit to the text, then the asset is re-composed without a new AI call and shows the new text.
 - Notes: MVP capability 5. Every version records the prompt, the provider, the cost, the files and who created it.
 - Spike findings: text edits re-run the same template with no AI call (about 0.5 s per render). Regenerate is blocked until an image key exists; pick and text edit can be built first on fixture art.
-
-### BS-016 Bandmate approves or vetoes each asset
-- Why: Approval is one tap on a phone, and a veto leads to a quick fix.
-- Acceptance criteria:
-  - [ ] Given a review link on a phone, when a bandmate opens it, then they give a first name once and see each asset.
-  - [ ] Given an asset, when they approve it, then the decision is saved with their name and time.
-  - [ ] Given a veto, then a short reason is optional (D-061), the driver is told, and they can ask for one revision. The veto never blocks anything (D-057).
-- Notes: MVP capability 6, H-05. Depends on the review-link item.
-- Spike findings: first name asked once and remembered; OK is one tap, No is two (sheet with four reason chips); the reason is optional (D-061, supersedes the required note above). Add a "Change my answer" link and one line saying what No triggers; keep the asset visible above the veto sheet. One decision per reviewer per asset, newest wins. Real-phone check still owed (BS-036).
 
 ### BS-017 Export a ready-to-post folder, with approval status
 - Why: The driver can always export and post by hand, and sees which assets bandmates have not approved (D-057).

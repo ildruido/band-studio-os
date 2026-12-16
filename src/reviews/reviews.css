@@ -26,3 +26,58 @@
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--muted);
 }
+
+.rv-asset {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+}
+.rv-buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+.rv-buttons button,
+.rv-send {
+  flex: 1;
+  min-height: 3.25rem;
+  font: inherit;
+  font-size: 1.125rem;
+}
+.rv-sheet {
+  margin-top: 0.75rem;
+}
+.rv-sheet[hidden],
+#review-page [hidden] {
+  display: none;
+}
+.rv-chip {
+  min-height: 2.75rem;
+  margin: 0 0.5rem 0.5rem 0;
+  font: inherit;
+}
+.rv-words {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  font: inherit;
+}
+.rv-name input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  font: inherit;
+}
+#review-page .link {
+  background: none;
+  border: 0;
+  padding: 0.5rem 0;
+  font: inherit;
+  text-decoration: underline;
+  color: inherit;
+  cursor: pointer;
+}

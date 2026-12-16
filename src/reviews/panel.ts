@@ -25,14 +25,14 @@ const when = (iso: string) => new Date(iso).toLocaleString();
 export function answerLine(d: ReviewDecision): string {
   const vals: Record<string, string> = {
     name: d.reviewer,
-    asset: d.assetId,
+    asset: d.assetLabel || d.assetId,
+    reason: d.reason,
     when: when(d.decidedAt),
   };
   // One pass, so a name containing "{asset}" or "$&" is shown as typed.
-  return t(d.decision === "approve" ? "rev.approved" : "rev.vetoed").replace(
-    /\{(name|asset|when)\}/g,
-    (_, k: string) => vals[k]!,
-  );
+  const key =
+    d.decision === "approve" ? "rev.approved" : d.reason ? "rev.vetoedReason" : "rev.vetoed";
+  return t(key).replace(/\{(name|asset|when|reason)\}/g, (_, k: string) => vals[k]!);
 }
 
 const statusText = (l: ReviewLink) =>

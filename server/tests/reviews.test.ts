@@ -102,6 +102,8 @@ describe.skipIf(!url)("reviews api", () => {
     expect(await r.json()).toEqual({
       band: "",
       gig: { venue: gig.venue, city: gig.city, date: tomorrow, time: "21:30" },
+      assets: [],
+      mine: {},
     });
   });
 
@@ -159,6 +161,10 @@ describe.skipIf(!url)("reviews api", () => {
     const cid = await gigFor(a);
     const l = await mint(cid, a);
     await pool.query(
+      "INSERT INTO campaign_assets (id, campaign_id, kind, label) VALUES ('flyer', $1, 'flyer', 'Flyer')",
+      [cid],
+    );
+    await pool.query(
       `INSERT INTO review_decisions (id, campaign_id, link_id, reviewer, reviewer_key, asset_id, decision, reason)
        VALUES ('d1', $1, $2, 'Marta', 'marta', 'flyer', 'approve', ''),
               ('d2', $1, $2, 'Luca', 'luca', 'flyer', 'veto', 'Wrong info')`,
@@ -202,5 +208,158 @@ describe.skipIf(!url)("reviews api", () => {
     expect(
       (await pool.query("SELECT 1 FROM review_links WHERE campaign_id = $1", [cid])).rowCount,
     ).toBe(0);
+  });
+
+  describe("answers (BS-016)", () => {
+    const addAsset = async (cid: string, id: string, label = "Flyer") =>
+      pool.query(
+        "INSERT INTO campaign_assets (id, campaign_id, kind, label) VALUES ($1,$2,'flyer',$3)",
+        [id, cid, label],
+      );
+    let n = 0;
+    const decide = (b: Record<string, unknown>, ip = `7.7.${Math.floor(++n / 250)}.${n % 250}`) =>
+      app.request("/api/reviews/decide", {
+        method: "POST",
+        headers: { "content-type": "application/json", host: "x.test", "x-forwarded-for": ip },
+        body: JSON.stringify(b),
+      });
+    async function setup(email: string) {
+      const a = await join(email);
+      const cid = await gigFor(a);
+      const { token } = await mint(cid, a);
+      await addAsset(cid, `${cid}-1`);
+      await addAsset(cid, `${cid}-2`, "Story");
+      return { a, cid, token, f: `${cid}-1`, s: `${cid}-2` };
+    }
+
+    it("shows the assets, saves an approval with name and time, and logs one event", async () => {
+      const { a, cid, token, f } = await setup("e1@example.com");
+      const o = await (await open(token)).json();
+      expect(o.assets.map((x: { label: string }) => x.label)).toEqual(["Flyer", "Story"]);
+      const r = await decide({ token, reviewer: "  Gio ", assetId: f, decision: "approve" });
+      expect(r.status).toBe(200);
+      const list = await (await call(`/api/reviews/campaigns/${cid}`, {}, a)).json();
+      expect(list.decisions[0]).toMatchObject({
+        reviewer: "Gio",
+        assetId: f,
+        assetLabel: "Flyer",
+        decision: "approve",
+        reason: "",
+      });
+      expect(Date.parse(list.decisions[0].decidedAt)).toBeGreaterThan(Date.now() - 60_000);
+      // the same answer again is no new event
+      await decide({ token, reviewer: "gio", assetId: f, decision: "approve" });
+      const ev = await pool.query(
+        "SELECT props FROM events WHERE campaign_id=$1 AND kind='asset_approved'",
+        [cid],
+      );
+      expect(ev.rows).toHaveLength(1);
+      expect(JSON.stringify(ev.rows)).not.toContain("Gio");
+      // coming back with the name returns own answers
+      const again = await (
+        await app.request("/api/reviews/open", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            host: "x.test",
+            "x-forwarded-for": "8.8.8.1",
+          },
+          body: JSON.stringify({ token, reviewer: "GIO" }),
+        })
+      ).json();
+      expect(again.mine).toEqual({ [f]: "approve" });
+    });
+
+    it("keeps the veto reason optional, the newest answer wins, and a veto blocks nothing", async () => {
+      const { a, cid, token, f } = await setup("e2@example.com");
+      const v1 = await decide({ token, reviewer: "Gio", assetId: f, decision: "veto" });
+      expect(v1.status).toBe(200); // no reason is fine (D-061)
+      await decide({
+        token,
+        reviewer: "Gio",
+        assetId: f,
+        decision: "veto",
+        reason: "Wrong info\u0000",
+      });
+      await decide({ token, reviewer: "Luca", assetId: f, decision: "approve", reason: "ignored" });
+      let list = await (await call(`/api/reviews/campaigns/${cid}`, {}, a)).json();
+      expect(list.decisions).toHaveLength(2);
+      const gio = list.decisions.find((d: { reviewer: string }) => d.reviewer === "Gio");
+      expect(gio).toMatchObject({ decision: "veto", reason: "Wrong info" });
+      expect(list.decisions.find((d: { reviewer: string }) => d.reviewer === "Luca").reason).toBe(
+        "",
+      );
+      await decide({ token, reviewer: "Gio", assetId: f, decision: "approve" });
+      list = await (await call(`/api/reviews/campaigns/${cid}`, {}, a)).json();
+      expect(list.decisions.find((d: { reviewer: string }) => d.reviewer === "Gio")).toMatchObject({
+        decision: "approve",
+        reason: "",
+      });
+      const kinds = await pool.query("SELECT kind FROM events WHERE campaign_id=$1 ORDER BY id", [
+        cid,
+      ]);
+      expect(kinds.rows.map((r) => r.kind)).toEqual([
+        "asset_vetoed",
+        "asset_approved",
+        "asset_approved",
+      ]);
+      // the driver can still make links and see the gig: nothing is blocked
+      expect((await call(`/api/reviews/campaigns/${cid}/links`, json("POST"), a)).status).toBe(201);
+    });
+
+    it("refuses bad input, other gigs' assets and dead links without saving anything", async () => {
+      const { cid, token, f } = await setup("e3@example.com");
+      const other = await setup("e4@example.com");
+      const bad = [
+        { token, reviewer: "", assetId: f, decision: "approve" },
+        { token, reviewer: "x".repeat(41), assetId: f, decision: "approve" },
+        { token, reviewer: "<b>", assetId: f, decision: "approve" },
+        { token, reviewer: "Gio", assetId: f, decision: "maybe" },
+        { token, reviewer: "Gio", decision: "approve" },
+      ];
+      for (const b of bad) expect((await decide(b, "4.4.4.4")).status).toBe(400);
+      expect(
+        (await decide({ token, reviewer: "Gio", assetId: other.f, decision: "approve" })).status,
+      ).toBe(404);
+      expect(
+        (await decide({ token: "z".repeat(43), reviewer: "Gio", assetId: f, decision: "approve" }))
+          .status,
+      ).toBe(410);
+      const l = await pool.query("SELECT id FROM review_links WHERE campaign_id=$1", [cid]);
+      await pool.query("UPDATE review_links SET revoked_at = now() WHERE id=$1", [l.rows[0].id]);
+      expect(
+        (await decide({ token, reviewer: "Gio", assetId: f, decision: "approve" })).status,
+      ).toBe(410);
+      const n = await pool.query(
+        "SELECT count(*)::int AS n FROM review_decisions WHERE campaign_id IN ($1,$2)",
+        [cid, other.cid],
+      );
+      expect(n.rows[0].n).toBe(0);
+    });
+
+    it("records one event when the same answer arrives twice at once", async () => {
+      const { cid, token, f } = await setup("e6@example.com");
+      await Promise.all(
+        [1, 2, 3].map(() => decide({ token, reviewer: "Gio", assetId: f, decision: "approve" })),
+      );
+      const ev = await pool.query(
+        "SELECT 1 FROM events WHERE campaign_id=$1 AND kind='asset_approved'",
+        [cid],
+      );
+      expect(ev.rows).toHaveLength(1);
+    });
+
+    it("lets a reason be at most 140 characters", async () => {
+      const { cid, token, f } = await setup("e5@example.com");
+      await decide({
+        token,
+        reviewer: "Gio",
+        assetId: f,
+        decision: "veto",
+        reason: "a".repeat(500),
+      });
+      const r = await pool.query("SELECT reason FROM review_decisions WHERE campaign_id=$1", [cid]);
+      expect(r.rows[0].reason).toHaveLength(140);
+    });
   });
 });
