@@ -113,7 +113,13 @@ const factory: ModuleFactory = ({ pool }) => ({
     app.use("*", async (c, next) => {
       const userId = await resolveUser(c);
       if (!userId) return fail(c, 401, "unauthenticated", "sign in first");
-      c.set("band", await bandForUser(pool, userId));
+      try {
+        c.set("band", await bandForUser(pool, userId));
+      } catch (err) {
+        if ((err as { code?: string }).code === "23503")
+          return fail(c, 401, "unauthenticated", "sign in first");
+        throw err;
+      }
       c.header("Cache-Control", "no-store");
       await next();
     });
@@ -149,16 +155,18 @@ const factory: ModuleFactory = ({ pool }) => ({
       const gig = await loadGig(pool, c.var.band.id, id);
       if (!gig) return fail(c, 404, "not_found", "no such gig");
       const today = new Date().toISOString().slice(0, 10);
-      const assets = await loadAssets(pool, id, true, today);
-      const plan = planFiles(assets);
-      if (!plan.length)
-        return fail(c, 409, "nothing_to_export", "this gig has no files to export yet");
-      const texts = buildTexts(gig, assets, lang, today);
       const folder = `${slug(gig.band || "band")}-${slug(gig.venue)}-${gig.date}`;
-      let zip: Buffer;
+      let built: { zip: Buffer; shipped: number; vetoed: number; unreviewed: number } | null;
       try {
-        zip = await oneAtATime(() =>
-          buildBundleInWorker({
+        // Load, plan and build all inside the queue, so a second tap waits before it reads any
+        // file into memory (BS-033: the instance is small).
+        built = await oneAtATime(async () => {
+          const assets = await loadAssets(pool, id, true, today);
+          const plan = planFiles(assets);
+          if (!plan.length) return null;
+          const texts = buildTexts(gig, assets, lang, today);
+          const s = summarize(assets);
+          const zip = await buildBundleInWorker({
             kind: "export-bundle",
             folder,
             files: plan.map(({ asset, path }) => ({
@@ -172,20 +180,22 @@ const factory: ModuleFactory = ({ pool }) => ({
               { path: "schedule.txt", text: texts.schedule },
               { path: "description.txt", text: texts.description },
             ],
-          }),
-        );
+          });
+          return { zip, shipped: plan.length, vetoed: s.vetoed, unreviewed: s.notReviewed };
+        });
       } catch (err) {
         console.error("export failed", String(err));
         return fail(c, 500, "export_failed", "the export could not be made, try again");
       }
-      const s = summarize(assets);
+      if (!built) return fail(c, 409, "nothing_to_export", "this gig has no files to export yet");
+      const { zip } = built;
       await recordEvent(pool, {
         bandId: c.var.band.id,
         campaignId: id,
         kind: "campaign_exported",
-        props: { assets: plan.length, vetoed: s.vetoed, unreviewed: s.notReviewed },
+        props: { assets: built.shipped, vetoed: built.vetoed, unreviewed: built.unreviewed },
       });
-      return new Response(new Uint8Array(zip), {
+      return new Response(new Uint8Array(zip.buffer as ArrayBuffer, zip.byteOffset, zip.length), {
         headers: {
           "content-type": "application/zip",
           "content-length": String(zip.length),

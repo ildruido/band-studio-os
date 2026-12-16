@@ -59,7 +59,8 @@ export function summarize(assets: ExportAsset[]) {
   let approved = 0;
   let vetoed = 0;
   let notReviewed = 0;
-  for (const a of assets) {
+  // Only files that ship count: an asset with no file is not in the folder, so it is not warned about.
+  for (const a of assets.filter((x) => x.file)) {
     const s = approvalOf(a.decisions).status;
     if (s === "approved") approved++;
     else if (s === "vetoed") vetoed++;

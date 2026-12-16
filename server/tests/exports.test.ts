@@ -1,5 +1,4 @@
 // BS-017: the export folder. Never blocks (D-057), marks not-approved assets, marks AI files last.
-import { createHash } from "node:crypto";
 import { crc32, deflateSync } from "node:zlib";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -294,7 +293,7 @@ describe.skipIf(!url)("export api", () => {
     });
 
     const sum = await (await call(`/api/exports/campaigns/${cid}`, {}, a)).json();
-    expect(sum).toMatchObject({ assets: 4, notReviewed: 4, needsWarning: true, shippable: 3 });
+    expect(sum).toMatchObject({ assets: 4, notReviewed: 3, needsWarning: true, shippable: 3 });
 
     const r = await call(`/api/exports/campaigns/${cid}/download`, {}, a);
     expect(r.status).toBe(200);
@@ -336,7 +335,7 @@ describe.skipIf(!url)("export api", () => {
       "SELECT props FROM events WHERE campaign_id = $1 AND kind = 'campaign_exported'",
       [cid],
     );
-    expect(ev.rows[0].props).toEqual({ assets: 3, vetoed: 0, unreviewed: 4 });
+    expect(ev.rows[0].props).toEqual({ assets: 3, vetoed: 0, unreviewed: 3 });
   });
 
   it("still exports a vetoed asset, marked as not approved with who and why", async () => {
@@ -365,6 +364,25 @@ describe.skipIf(!url)("export api", () => {
       .data.toString();
     expect(desc).toContain("Approvazione: Approvato da Ana");
     expect(desc).toContain("NON APPROVATO: bocciato da Bo (too clean)");
+  });
+
+  it("builds two parallel downloads one after the other, both complete", async () => {
+    const a = await join("par@example.com");
+    const cid = await gigFor(a);
+    await addAsset(cid, "q1", {
+      format: "feed",
+      mime: "image/png",
+      file: png(),
+      ai: "trainedAlgorithmicMedia",
+    });
+    const [x, y] = await Promise.all([
+      call(`/api/exports/campaigns/${cid}/download`, {}, a),
+      call(`/api/exports/campaigns/${cid}/download`, {}, a),
+    ]);
+    for (const r of [x, y]) {
+      expect(r.status).toBe(200);
+      expect(readZip(Buffer.from(await r.arrayBuffer())).length).toBe(4);
+    }
   });
 
   it("shows no warning when everything is approved", async () => {
@@ -410,6 +428,5 @@ describe.skipIf(!url)("export api", () => {
       texts: [],
     };
     await expect(buildBundle(job, { NODE_ENV: "production" })).rejects.toThrow(/certificate/);
-    expect(createHash).toBeDefined();
   });
 });

@@ -13,3 +13,6 @@ ALTER TABLE campaign_assets
     CHECK (ai_source_type IN ('trainedAlgorithmicMedia', 'compositeWithTrainedAlgorithmicMedia', 'none')),
   ADD COLUMN ai_provider     text NOT NULL DEFAULT '',
   ADD COLUMN made_on         date;
+-- Fail closed: whoever inserts an asset must say whether AI made it. A silent default of 'none'
+-- would let AI art leave unmarked.
+ALTER TABLE campaign_assets ALTER COLUMN ai_source_type DROP DEFAULT;
