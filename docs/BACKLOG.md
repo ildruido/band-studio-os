@@ -28,15 +28,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: From BS-004. Claude API can be checked now; image providers with BS-001.
 - Status: Claude API part done: it does not accept an idempotency key, so the `job:step` ledger stays the only guard. Report: [docs/spikes/bs-040-idempotency-key.md](spikes/bs-040-idempotency-key.md). Image providers still open until BS-001 (image key).
 
-### BS-050 Test and docs tidy-up
-- Why: Review nits that keep the tests honest and the API notes complete.
-- Acceptance criteria:
-  - [ ] The Italian e2e asserts Italian text and uses its own email per locale (BS-009); `docs/API.md` documents 413 and `not_found`.
-  - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
-  - [ ] Export description strings move into the i18n files (BS-020).
-- Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
-- Status: built. Flaky sign-up found: the test helper's emails came from the clock plus a per-process counter, so two e2e workers could pick the same email in one millisecond; now unique. The server's description words are in `server/src/i18n/`; the export file's own labels (`TXT` in `server/src/export/bundle.ts`) are still in the code (follow-up).
-
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -184,6 +175,15 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] "Change my answer" on the review page takes effect without a new answer, and the name check matches the server (BS-016).
   - [ ] Amber status text in the export screen has enough contrast in dark mode (BS-017).
 - Notes: Check each at 360 px in English and Italian.
+
+### BS-050 Test and docs tidy-up
+- Why: Review nits that keep the tests honest and the API notes complete.
+- Acceptance criteria:
+  - [ ] The Italian e2e asserts Italian text and uses its own email per locale (BS-009); `docs/API.md` documents 413 and `not_found`.
+  - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
+  - [ ] Export description strings move into the i18n files (BS-020).
+- Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
+- Status: built. Flaky sign-up found: the test helper's emails came from the clock plus a per-process counter, so two e2e workers could pick the same email in one millisecond; now unique. The server's description words are in `server/src/i18n/`; the export file's own labels (`TXT` in `server/src/export/bundle.ts`) are still in the code (follow-up).
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
