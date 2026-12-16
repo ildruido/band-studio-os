@@ -113,6 +113,7 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
 
 ## Backlog
+
 ### BS-012 Walking skeleton: generate and view one flyer
 - Why: Prove the whole path works once on a phone: identity and gig in, a flyer with real text out, stored, with its cost.
 - Acceptance criteria:
