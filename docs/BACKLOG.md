@@ -31,6 +31,15 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-020 Mark generated images as made with AI
+- Why: EU labelling rules apply from launch (D-046).
+- Acceptance criteria:
+  - [ ] Given an exported image, then it carries the machine-readable marking chosen in spike 7 and the per-asset flag.
+  - [ ] The export description lists the flag.
+- Notes: Spike 7 done. architecture handoff section 6.
+- Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
+- Status: marking module `server/src/marking.ts` done and tested (PNG and JPEG: XMP/IPTC then C2PA; PDF: C2PA only; per-asset flag; description lines EN/IT; certificate from the environment, D-068). Not yet wired into an export because the bundle (BS-017) is not built: BS-017 must call `markFile` last and add `descriptionBlock` to the bundle.
+
 ### BS-035 Build the shared flyer template
 - Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
 - Acceptance criteria:
@@ -166,7 +175,7 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
   - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
 - Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
-- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057).
+- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057). From BS-020: call `markFile` (server/src/marking.ts) as the last step per file, build the signer once and run it in the worker, add `descriptionBlock`; release step: set `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (a self-made long-lived test certificate is fine, D-068).
 
 ### BS-019 Italian and English interface and copy
 - Why: Italy comes first, the UK next.
@@ -175,14 +184,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given Italian text with accents on a flyer, then it renders correctly with the bundled fonts.
 - Notes: D-012, D-050 to D-052 (prototype v3 had the switch). All strings kept out of the code.
 - Spike findings: Satori needs TrueType fonts (OpenType/CFF Inter broke the PDF route); Liberation Sans (TTF) was clean. Accents, euro sign and typographic apostrophe checked in BS-002 (D-060).
-
-### BS-020 Mark generated images as made with AI
-- Why: EU labelling rules apply from launch (D-046).
-- Acceptance criteria:
-  - [ ] Given an exported image, then it carries the machine-readable marking chosen in spike 7 and the per-asset flag.
-  - [ ] The export description lists the flag.
-- Notes: Spike 7 done. architecture handoff section 6.
-- Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
 
 ### BS-033 Choose the production instance size
 - Why: One pack peaks near 380 MB and 20 renders in a row near 510 MB; a 512 MB plan is too tight with the web server on it.

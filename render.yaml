@@ -28,6 +28,12 @@ services:
       # Prints the first invite link in the log (invite mode only).
       - key: BOOTSTRAP_INVITE
         value: "1"
+      # C2PA signing certificate chain and key (PEM) for the AI marking of exports (BS-020). Set by
+      # hand in Render, never in this file. Exports stop, on purpose, while they are missing.
+      - key: C2PA_CERT_CHAIN_PEM
+        sync: false
+      - key: C2PA_PRIVATE_KEY_PEM
+        sync: false
 
 databases:
   - name: band-studio-os-preview-db

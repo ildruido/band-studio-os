@@ -4,6 +4,8 @@
 
 ### Added
 
+- Exported AI images are now marked as made with AI: a machine-readable "digital source type" note plus a signed content credential, written as the very last export step, and the export description lists each AI asset with its provider and date, in English or Italian. Band photos with no AI step are left untouched. The marking code and its tests are in; the export bundle (BS-017) will call it (BS-020).
+
 - One flyer template now makes the feed post, the 9:16 story and the A4 and A3 print files from the same layout, so they always match. Very long band names, venues and details shrink or wrap and stay on the page, and Italian accents, the euro sign and the curly apostrophe print correctly. It works on stand-in art for now; the pack feature (BS-013) will call it (BS-035).
 - The driver can share a gig for review: a private link per gig, valid 30 days, that bandmates open with no account. The driver can make several, copy one, turn it off at once, and sees who approved or vetoed and when. A link that is wrong, expired or turned off shows one clear message and no data. Bandmates see only the gig for now; approving and vetoing come with BS-016 (BS-015).
 - Every main step (campaign started, asset generated, approved, vetoed, regenerated, exported) now leaves an event with ids and counts only, and every AI call leaves a cost entry. Monthly AI caps per band and for everyone block further calls once reached, and the driver can see why. Ale can read exported campaigns per month, AI cost per exported campaign, reviewer response, override rate and assets kept without regenerating (`metrics` admin command) (BS-018).
