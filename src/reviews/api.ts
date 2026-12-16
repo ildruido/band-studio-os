@@ -11,6 +11,7 @@ export interface ReviewLink {
 export interface ReviewDecision {
   reviewer: string;
   assetId: string;
+  assetLabel: string;
   decision: "approve" | "veto";
   reason: string;
   decidedAt: string;
@@ -60,17 +61,74 @@ export async function revokeLink(id: string, f: Fetch = fetch): Promise<boolean>
   }
 }
 
+export interface ReviewAsset {
+  id: string;
+  kind: string;
+  label: string;
+}
 export type OpenResult =
-  | { ok: true; band: string; gig: { venue: string; city: string; date: string; time: string } }
+  | {
+      ok: true;
+      band: string;
+      gig: { venue: string; city: string; date: string; time: string };
+      assets: ReviewAsset[];
+      mine: Record<string, "approve" | "veto">;
+    }
   | { ok: false; reason: "gone" | "busy" | "offline" };
 
-/** What a bandmate sees for a token. Unknown, expired and revoked are all "gone". */
-export async function openReview(token: string, f: Fetch = fetch): Promise<OpenResult> {
+/** What a bandmate sees for a token (and their own earlier answers, if they gave a name). */
+export async function openReview(
+  token: string,
+  f: Fetch = fetch,
+  reviewer?: string,
+): Promise<OpenResult> {
   try {
-    const r = await json(f, "POST", "/api/reviews/open", { token });
-    if (r.ok) return { ok: true, ...(await r.json()) };
+    const r = await json(f, "POST", "/api/reviews/open", { token, reviewer });
+    if (r.ok) {
+      const d = await r.json();
+      return { ok: true, ...d, assets: d.assets ?? [], mine: d.mine ?? {} };
+    }
     return { ok: false, reason: r.status === 410 ? "gone" : r.status === 429 ? "busy" : "offline" };
   } catch {
     return { ok: false, reason: "offline" };
   }
 }
+
+export type DecideResult = "saved" | "gone" | "busy" | "failed";
+
+/** Saves one answer. The reason is optional and only kept for a veto (D-061). */
+export async function decide(
+  a: {
+    token: string;
+    reviewer: string;
+    assetId: string;
+    decision: "approve" | "veto";
+    reason?: string;
+  },
+  f: Fetch = fetch,
+): Promise<DecideResult> {
+  try {
+    const r = await json(f, "POST", "/api/reviews/decide", a);
+    if (r.ok) return "saved";
+    return r.status === 410 ? "gone" : r.status === 429 ? "busy" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+const NAME_KEY = "bso.reviewer";
+/** The first name is asked once and remembered on this phone. Blocked storage just means asking again. */
+export const savedName = (): string => {
+  try {
+    return localStorage.getItem(NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+};
+export const saveName = (n: string): void => {
+  try {
+    localStorage.setItem(NAME_KEY, n);
+  } catch {
+    /* ask again next time */
+  }
+};

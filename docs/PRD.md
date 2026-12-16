@@ -42,6 +42,7 @@ Each has the default we proceed on:
 - Gate G1: the roadmap puts the "feels like us" blind test (E2) before the first slice. Fieldwork is parked (Ale), so spikes 1 and 6 produce the first evidence; start the slices when Ale says go.
 - Approvals never block (D-057, Ale): the driver can always export or publish, whatever bandmates answered. The North Star now counts exported campaigns, and approval is read through supporting metrics (D-058).
 - Review links (BS-015, built) are a security change outside the stack's sign-in: a bandmate's page and `/api/reviews/open` need no account. The token is 32 random bytes, only its SHA-256 is stored, the link is valid 30 days and tied to one campaign, the token travels after the `#` and in a POST body (never in a URL the server logs), unknown, expired and revoked links answer the same 410 with no data, the route is rate-limited per address and the body capped at 2 KB. Needs a deep review before release.
+- Bandmate answers (BS-016) add a second public route, `/api/reviews/decide`, with the same token checks, limit and body cap. The first name is unverified by design: whoever holds the link can answer in any name (accepted risk, architecture handoff section 8). A reason is free text kept only in the answer row, never in an event.
 - Privacy notice, retention list and processor agreements are owed before the first pilot band (D-043).
 
 ## Change log

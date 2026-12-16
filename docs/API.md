@@ -84,16 +84,17 @@ Required: venue, city, date, time, message, and a ticket link or a price. A bad 
 
 ## Reviews (`/api/reviews`, server module `reviews`)
 
-Private review links (BS-015). One public route, the rest need sign-in and the caller's own band (another band's ids answer `404`).
+Private review links (BS-015) and bandmate answers (BS-016). Two public routes, the rest need sign-in and the caller's own band (another band's ids answer `404`).
 
 | Route | Does |
 | --- | --- |
-| `POST /api/reviews/open` | **No sign-in.** Body `{token}` (2 KB limit). `200 {band, gig:{venue,city,date,time}}`. An unknown, malformed, expired or revoked token is always `410 link_unavailable` with no data. 60 requests a minute per address, then `429`. `no-store` and `X-Robots-Tag: noindex`. |
-| `GET /api/reviews/campaigns/<id>` | `{links:[{id,createdAt,expiresAt,revokedAt,status}], decisions:[{reviewer,assetId,decision,reason,decidedAt}]}`. Never contains a token. |
+| `POST /api/reviews/open` | **No sign-in.** Body `{token, reviewer?}` (2 KB limit). `200 {band, gig:{venue,city,date,time}, assets:[{id,kind,label}], mine:{<assetId>:"approve"|"veto"}}` (`mine` is that first name's earlier answers). An unknown, malformed, expired or revoked token is always `410 link_unavailable` with no data. 60 requests a minute per address, then `429`. `no-store` and `X-Robots-Tag: noindex`. |
+| `POST /api/reviews/decide` | **No sign-in.** Body `{token, reviewer, assetId, decision:"approve"|"veto", reason?}`. First name 1 to 40 characters; `reason` only kept for a veto, optional (D-061), 140 characters at most. One answer per first name (any case) per asset, the newest wins. `200 {ok,decision}`; dead link `410`; unknown asset of this gig `404`; bad input `400`. A changed answer writes an `asset_approved` or `asset_vetoed` event (no name, no reason). Shares the 60 a minute limit with `open`. Never blocks anything (D-057). |
+| `GET /api/reviews/campaigns/<id>` | `{links:[{id,createdAt,expiresAt,revokedAt,status}], decisions:[{reviewer,assetId,assetLabel,decision,reason,decidedAt}]}`. Never contains a token. |
 | `POST /api/reviews/campaigns/<id>/links` | Makes a link: `201` with the link and its `token` (shown this once; only the SHA-256 is stored). Valid 30 days. A gig can have several. |
 | `POST /api/reviews/links/<id>/revoke` | Turns it off at once. |
 
-The page address is `<site>/#/review/<token>` (the token after `#` is not sent in a page request). Answers (`review_decisions`) are written by BS-016.
+The page address is `<site>/#/review/<token>` (the token after `#` is not sent in a page request). Assets (`campaign_assets`: id, campaign, kind, label) are the smallest shape review needs; generation adds its own columns to it.
 
 ## Events and AI allowance (`/api/events`, server module `events`)
 

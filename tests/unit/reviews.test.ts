@@ -35,3 +35,39 @@ describe("review calls", () => {
     expect(await revokeLink("l", reply(200))).toBe(true);
   });
 });
+
+describe("review answers", () => {
+  it("maps save results and never throws", async () => {
+    const a = { token: T, reviewer: "Gio", assetId: "x", decision: "approve" as const };
+    const { decide } = await import("../../src/reviews/api");
+    expect(await decide(a, reply(200))).toBe("saved");
+    expect(await decide(a, reply(410))).toBe("gone");
+    expect(await decide(a, reply(429))).toBe("busy");
+    expect(await decide(a, reply(500))).toBe("failed");
+    const down = (async () => {
+      throw new Error("x");
+    }) as unknown as typeof fetch;
+    expect(await decide(a, down)).toBe("failed");
+  });
+  it("defaults to no assets and no earlier answers", async () => {
+    const r = await openReview(
+      T,
+      reply(200, { band: "B", gig: { venue: "V", city: "C", date: "d", time: "t" } }),
+    );
+    expect(r).toMatchObject({ ok: true, assets: [], mine: {} });
+  });
+  it("shows a veto reason to the driver, as typed", async () => {
+    const { answerLine } = await import("../../src/reviews/panel");
+    const d = {
+      reviewer: "Gio",
+      assetId: "a",
+      assetLabel: "Flyer",
+      decision: "veto" as const,
+      reason: "Wrong $& info",
+      decidedAt: "2099-01-01T10:00:00Z",
+    };
+    expect(answerLine(d)).toContain("said no to Flyer");
+    expect(answerLine(d)).toContain(": Wrong $& info");
+    expect(answerLine({ ...d, reason: "" })).not.toContain(":  ");
+  });
+});
