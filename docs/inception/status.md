@@ -2,6 +2,8 @@
 
 Live tracker for the 11 exit criteria (canonical list: [workflow.md](workflow.md#exit-criteria)). Last updated: 2026-11-26 (prototype v3 aligned to the design system, D-053; design system committed to the repo, D-053; rights desk study R-008, D-044 to D-046; short-video proof of concept R-009, D-047 to D-049).
 
+**2026-12-16: inception closed (D-055).** The exit gate is in [exit-gate.md](exit-gate.md): ready, with known gaps. This tracker is history from now on; the backlog is the plan.
+
 Status values: `not started`, `in progress`, `done`, `ongoing`.
 
 | # | Exit criterion | Status | Notes |

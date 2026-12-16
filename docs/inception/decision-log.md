@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-055 Close inception and start the build phase (2026-12-16)
+- Status: Active
+- Decision: Inception is closed and the build phase starts. Planning comes first: PRD, a backlog from the MVP and roadmap, and the seven architecture spikes as the first items. No item or spike is built in this step. Fieldwork and the pilot stay parked; success-metric targets stay open.
+- Why: The exit gate leaves only known gaps (personas provisional, fieldwork parked, metric targets open), and Ale chose to go on with them.
+- Decided by: the App Creator
+
 ### D-054 Inception runs on the shared research and discovery modules (2026-11-27)
 - Status: Active
 - Decision: The app's own research and inception skills and the research-skeptic agent are replaced by app-studio's research and discovery modules (harness 0.48.1). Documents stay in docs/inception/ and docs/research/, the decision log stays here, and the Discovery profile's sign-off mode is autonomous with record.
