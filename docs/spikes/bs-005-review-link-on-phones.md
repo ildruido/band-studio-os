@@ -38,7 +38,7 @@ A zero-dependency demo server. A link is a random 32-byte token; only its SHA-25
 - Lookup is by hash of the presented token, an exact match of a 256-bit value, so timing leaks nothing useful. Add rate limiting on these routes (the stack has a limiter in `server/src/ratelimit.ts`).
 - These routes sit outside the stack's sign-in: a security change. Record it in the PRD when built and have the deep reviewer look at it before release (as the backlog says).
 - Decision records carry the name the reviewer typed: unverified by design, and a forwarded link works for whoever holds it (accepted risk, architecture handoff section 8).
-- Per D-057 an answer never blocks the driver; the veto note is optional (D-060).
+- Per D-057 an answer never blocks the driver; the veto note is optional (D-061).
 
 ## Phone test script (about 10 minutes, needs the Admin and two phones)
 
