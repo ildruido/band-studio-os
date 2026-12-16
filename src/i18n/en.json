@@ -144,5 +144,17 @@
   "rev.page.saidOk": "You said OK",
   "rev.page.saidNo": "You said No",
   "rev.page.change": "Change my answer",
-  "rev.page.saveFail": "Couldn't save that. Tap again."
+  "rev.page.saveFail": "Couldn't save that. Tap again.",
+  "exp.share": "Export",
+  "exp.title": "Export",
+  "exp.back": "Back to gigs",
+  "exp.err.load": "We could not load the export. Try again in a moment.",
+  "exp.empty": "Nothing to export yet: this gig has no finished files.",
+  "exp.noFile": "no file yet",
+  "exp.status.approved": "approved",
+  "exp.status.vetoed": "vetoed",
+  "exp.status.notReviewed": "not reviewed yet",
+  "exp.warn": "Not everything is approved: {vetoed} vetoed, {notReviewed} not reviewed yet. You can still export it; the description file marks them as not approved.",
+  "exp.anyway": "Export anyway",
+  "exp.download": "Download the folder"
 }

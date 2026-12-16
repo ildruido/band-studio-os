@@ -96,6 +96,17 @@ Private review links (BS-015) and bandmate answers (BS-016). Two public routes, 
 
 The page address is `<site>/#/review/<token>` (the token after `#` is not sent in a page request). Assets (`campaign_assets`: id, campaign, kind, label) are the smallest shape review needs; generation adds its own columns to it.
 
+## Exports (`/api/exports`, server module `exports`)
+
+The ready-to-post folder for one gig (BS-017). Needs sign-in and the caller's own band (another band's gig answers `404`). It always works, whatever bandmates answered (D-057, D-069).
+
+| Route | Does |
+| --- | --- |
+| `GET /api/exports/campaigns/<id>` | `{assets, shippable, approved, vetoed, notReviewed, needsWarning, items:[{id,label,kind,format,hasFile,status,approvedBy,vetoes}]}`. `status` is `approved` (someone approved, nobody vetoed), `vetoed` (anyone vetoed) or `not_reviewed`. `needsWarning` is true when any asset is not approved: the page shows one plain warning first, which the driver dismisses. |
+| `GET /api/exports/campaigns/<id>/download?lang=en\|it` | A `.zip`: one folder with `images/`, `print/` (PDFs), `captions.txt`, `schedule.txt` and `description.txt` (each asset: file, kind, format, approval, caption, suggested post, "Made with AI"). Every AI file is marked as its last step (XMP/IPTC then signed C2PA, BS-020). `409 nothing_to_export` when no asset has a file yet; `500 export_failed` if signing fails (in production a missing certificate fails closed). Logs a `campaign_exported` event. |
+
+Assets live in `campaign_assets` (BS-016); BS-017 added `format`, `mime`, `file`, `caption`, `ai_source_type`, `ai_provider` and `made_on` for the generation items to fill. Files sit in the row for now. One export builds at a time per process (the work runs in a worker thread).
+
 ## Events and AI allowance (`/api/events`, server module `events`)
 
 Events and AI cost entries are written by the server (no route writes them). Admin commands `metrics [YYYY-MM]`, `ai-caps` and `set-ai-cap` read and set them.

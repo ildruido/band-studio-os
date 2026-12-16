@@ -161,7 +161,7 @@ describe.skipIf(!url)("reviews api", () => {
     const cid = await gigFor(a);
     const l = await mint(cid, a);
     await pool.query(
-      "INSERT INTO campaign_assets (id, campaign_id, kind, label) VALUES ('flyer', $1, 'flyer', 'Flyer')",
+      "INSERT INTO campaign_assets (id, campaign_id, kind, label, ai_source_type) VALUES ('flyer', $1, 'flyer', 'Flyer', 'none')",
       [cid],
     );
     await pool.query(
@@ -213,7 +213,7 @@ describe.skipIf(!url)("reviews api", () => {
   describe("answers (BS-016)", () => {
     const addAsset = async (cid: string, id: string, label = "Flyer") =>
       pool.query(
-        "INSERT INTO campaign_assets (id, campaign_id, kind, label) VALUES ($1,$2,'flyer',$3)",
+        "INSERT INTO campaign_assets (id, campaign_id, kind, label, ai_source_type) VALUES ($1,$2,'flyer',$3,'none')",
         [id, cid, label],
       );
     let n = 0;

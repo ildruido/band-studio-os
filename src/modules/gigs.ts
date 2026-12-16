@@ -2,6 +2,7 @@
 // its pack is generated. DOM calls only (no innerHTML); the server is the judge of what is valid.
 import { fieldMessage, listGigs, saveGig, type FieldError, type Gig } from "../gigs/api";
 import { t, type Key } from "../i18n";
+import { showExportPanel } from "../export/panel";
 import { showReviewPanel } from "../reviews/panel";
 import "./gigs.css";
 
@@ -39,6 +40,8 @@ export async function mount(root: HTMLElement): Promise<void> {
       edit.onclick = () => showForm(g);
       const share = el("button", { type: "button", className: "gig-share" }, t("rev.share"));
       share.onclick = () => void showReviewPanel(section, g.id, g.venue, () => void showList());
+      const exp = el("button", { type: "button", className: "gig-export" }, t("exp.share"));
+      exp.onclick = () => void showExportPanel(section, g.id, g.venue, () => void showList());
       list.append(
         el(
           "li",
@@ -49,6 +52,8 @@ export async function mount(root: HTMLElement): Promise<void> {
           edit,
           " ",
           share,
+          " ",
+          exp,
         ),
       );
     }

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-069 Export approval status: a veto outweighs approvals (2026-12-16)
+- Status: Active
+- Decision: In the export, an asset is Approved when at least one bandmate approved and none vetoed; Vetoed when anyone vetoed; Not reviewed when nobody answered. Vetoed and not-reviewed assets are marked NOT APPROVED in the description file and the driver sees one plain warning first, dismissed with Export anyway. Nothing ever blocks the export.
+- Why: Keeps D-057 (approvals are shown, never block, the driver overrides) and gives the driver the simplest honest status; a single bandmate's no is worth seeing.
+- Decided by: Claude, on D-057
+
 ### D-068 Signing certificate is configured, never baked in; PDFs carry the C2PA mark only (BS-020) (2026-12-16)
 - Status: Active
 - Decision: The marking code signs with a certificate chain and key read from the environment (`C2PA_CERT_CHAIN_PEM`, `C2PA_PRIVATE_KEY_PEM`). Outside production it makes a throwaway test certificate (checkers show "untrusted"). In production the variables must be set; a self-made long-lived test certificate is enough until BS-042 delivers a real one, so BS-042 does not block exports. PDFs carry the signed C2PA mark only, because XMP in PDF was not proven in BS-007; PNG and JPEG carry both.

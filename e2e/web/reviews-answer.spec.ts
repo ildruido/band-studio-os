@@ -35,7 +35,7 @@ test.describe("bandmate approves or vetoes (BS-016)", () => {
       await pool.query("SELECT campaign_id FROM review_links WHERE token_hash = $1", [hash])
     ).rows[0].campaign_id;
     await pool.query(
-      "INSERT INTO campaign_assets (id, campaign_id, kind, label) VALUES ($1,$2,'flyer','Flyer'),($3,$2,'story','Story')",
+      "INSERT INTO campaign_assets (id, campaign_id, kind, label, ai_source_type) VALUES ($1,$2,'flyer','Flyer','none'),($3,$2,'story','Story','none')",
       [`${cid}-f`, cid, `${cid}-s`],
     );
 

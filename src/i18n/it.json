@@ -144,5 +144,17 @@
   "rev.page.saidOk": "Hai detto OK",
   "rev.page.saidNo": "Hai detto No",
   "rev.page.change": "Cambia la mia risposta",
-  "rev.page.saveFail": "Non sono riuscito a salvare. Riprova."
+  "rev.page.saveFail": "Non sono riuscito a salvare. Riprova.",
+  "exp.share": "Esporta",
+  "exp.title": "Esporta",
+  "exp.back": "Torna alle date",
+  "exp.err.load": "Non riusciamo a caricare l'esportazione. Riprova tra poco.",
+  "exp.empty": "Niente da esportare per ora: questa data non ha ancora file pronti.",
+  "exp.noFile": "nessun file ancora",
+  "exp.status.approved": "approvato",
+  "exp.status.vetoed": "bocciato",
+  "exp.status.notReviewed": "non ancora visto",
+  "exp.warn": "Non tutto è approvato: {vetoed} bocciati, {notReviewed} non ancora visti. Puoi esportare lo stesso; il file di descrizione li segna come non approvati.",
+  "exp.anyway": "Esporta comunque",
+  "exp.download": "Scarica la cartella"
 }

@@ -48,7 +48,7 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] The export description lists the flag.
 - Notes: Spike 7 done. architecture handoff section 6.
 - Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
-- Status: marking module `server/src/marking.ts` done and tested (PNG and JPEG: XMP/IPTC then C2PA; PDF: C2PA only; per-asset flag; description lines EN/IT; certificate from the environment, D-068). Not yet wired into an export because the bundle (BS-017) is not built: BS-017 must call `markFile` last and add `descriptionBlock` to the bundle.
+- Status: marking module `server/src/marking.ts` done and tested (PNG and JPEG: XMP/IPTC then C2PA; PDF: C2PA only; per-asset flag; description lines EN/IT; certificate from the environment, D-068). Wired into the export by BS-017 (`server/src/export/worker.ts` marks each AI file last; the description file carries `descriptionBlock`).
 
 ### BS-035 Build the shared flyer template
 - Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
@@ -114,6 +114,16 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Roadmap slice X5, MVP capability 8; success-metrics.md. The cap and logging must exist before the first pilot band.
 - Spike findings: cost entries reuse the job ledger (`job:step` key, started then done; D-063). Add a shared request pacer per provider (BS-038). Supporting metrics read approvals, which never block (D-057).
 
+### BS-017 Export a ready-to-post folder, with approval status
+- Why: The driver can always export and post by hand, and sees which assets bandmates have not approved (D-057).
+- Acceptance criteria:
+  - [ ] Given a campaign, when the driver exports (whatever bandmates answered, including nothing), then they download a folder with images, print PDFs, a captions file, a suggested posting schedule and a description file.
+  - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
+  - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
+- Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
+- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057). From BS-020: call `markFile` (server/src/marking.ts) as the last step per file, build the signer once and run it in the worker, add `descriptionBlock`; release step: set `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (a self-made long-lived test certificate is fine, D-068).
+- Status: built (PR for BS-017). Server module `exports` (`GET /api/exports/campaigns/<id>` and `/download`), zip built in a worker thread, AI files marked last, warning page with "Export anyway", EN/IT. Approval rule: D-069. Not tried on a real phone; file download on iPhone Safari is owed (BS-036). The files themselves (assets with images, PDFs and captions) arrive with BS-013: until then a gig shows "nothing to export yet"; tests seed assets directly. Follow-ups: BS-013 must set `ai_source_type` when it makes an asset (the column has no default, so AI art can never ship unmarked by accident); the download is a plain link, so a failed export shows the browser's error, not a message (small follow-up); dark-mode contrast of the amber status text; production needs `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (BS-042); files move out of the table with the files module.
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -168,15 +178,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an edit to the text, then the asset is re-composed without a new AI call and shows the new text.
 - Notes: MVP capability 5. Every version records the prompt, the provider, the cost, the files and who created it.
 - Spike findings: text edits re-run the same template with no AI call (about 0.5 s per render). Regenerate is blocked until an image key exists; pick and text edit can be built first on fixture art.
-
-### BS-017 Export a ready-to-post folder, with approval status
-- Why: The driver can always export and post by hand, and sees which assets bandmates have not approved (D-057).
-- Acceptance criteria:
-  - [ ] Given a campaign, when the driver exports (whatever bandmates answered, including nothing), then they download a folder with images, print PDFs, a captions file, a suggested posting schedule and a description file.
-  - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
-  - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
-- Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
-- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057). From BS-020: call `markFile` (server/src/marking.ts) as the last step per file, build the signer once and run it in the worker, add `descriptionBlock`; release step: set `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (a self-made long-lived test certificate is fine, D-068).
 
 ### BS-019 Italian and English interface and copy
 - Why: Italy comes first, the UK next.

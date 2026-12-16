@@ -9,6 +9,7 @@ import { serve } from "@hono/node-server";
 import { Hono } from "hono";
 import pg from "pg";
 import { createInvite } from "../src/accounts.js";
+import { fixtureArt } from "../src/flyer/index.js";
 import { loadConfig } from "../src/config.js";
 import { migrate } from "../src/db.js";
 import { loadModules, moduleFiles } from "../src/module-loader.js";
@@ -71,6 +72,22 @@ const real = buildApp(pool, config, modules, process.env.WEB_DIR ?? "../dist-web
 // Tests ask for invites here (the admin command's job in real life). Not in the real server.
 const app = new Hono();
 app.post("/__e2e/invite", async (c) => c.json({ token: (await createInvite(pool, "e2e")).token }));
+// Test-only: a finished asset for a gig (generation is not built yet), so the export can be tried.
+app.post("/__e2e/asset", async (c) => {
+  const b = (await c.req.json()) as {
+    campaignId: string;
+    id: string;
+    format: string;
+    mime: string;
+    ai: string;
+  };
+  await pool.query(
+    `INSERT INTO campaign_assets (id, campaign_id, kind, label, format, mime, file, ai_source_type, ai_provider, made_on)
+     VALUES ($1,$2,'flyer',$3,$4,$5,$6,$7,$8,now())`,
+    [b.id, b.campaignId, `Flyer ${b.id}`, b.format, b.mime, fixtureArt(64), b.ai, "provider-x"],
+  );
+  return c.json({ ok: true });
+});
 app.route("/", real);
 serve({ fetch: app.fetch, port, hostname: "127.0.0.1" }, (info) =>
   console.warn(`e2e server on ${info.port} (sign-in: ${config.signIn})`),
