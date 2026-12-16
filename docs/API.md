@@ -47,11 +47,11 @@ Paths in use: `data/users/<userId>/...` for each person's own documents (not wit
 
 One account owns one band, made the first time the account asks for it. The band always comes from the session, never from the request, so a band cannot reach another band's rows. Every band-owned table has a `band_id` and every query filters on it.
 
-| Route                    | Does                                                                                          |
-| ------------------------ | --------------------------------------------------------------------------------------------- |
-| `GET /api/bands/me`      | `{id, name}` of the caller's band (`name` is empty until set).                                |
-| `PUT /api/bands/me`      | `{name}` 1 to 80 characters; `400 invalid_argument` otherwise. Answers `{id, name}`.          |
-| `GET /api/bands/<id>`    | The caller's own band; any other id is `404` (no leak).      |
+| Route                 | Does                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------ |
+| `GET /api/bands/me`   | `{id, name}` of the caller's band (`name` is empty until set).                       |
+| `PUT /api/bands/me`   | `{name}` 1 to 80 characters; `400 invalid_argument` otherwise. Answers `{id, name}`. |
+| `GET /api/bands/<id>` | The caller's own band; any other id is `404` (no leak).                              |
 
 Deleting an account (admin `delete-user`) deletes its band and jobs. The `jobs` table (D-063) is created here for BS-012 onward.
 
@@ -59,14 +59,20 @@ Deleting an account (admin `delete-user`) deletes its band and jobs. The `jobs` 
 
 A gig is saved as a campaign of the caller's band (stage `pre-gig`; `post-gig` comes later). Same scoping as bands: another band's id answers `404`.
 
-| Route                        | Does                                                                                                 |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `GET /api/campaigns`         | `{campaigns: [...]}`, newest gig date first.                                                         |
-| `POST /api/campaigns`        | Body `{venue, city, date (YYYY-MM-DD), time (HH:MM), ticketUrl, ticketPrice, supportActs[], message}`. `201` with the gig. |
-| `GET /api/campaigns/<id>`    | One gig.                                                                                             |
-| `PUT /api/campaigns/<id>`    | Same body as POST. `409 gig_locked` once `pack_started_at` is set (BS-013 sets it).                  |
+| Route                     | Does                                                                                                                       |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/campaigns`      | `{campaigns: [...]}`, newest gig date first.                                                                               |
+| `POST /api/campaigns`     | Body `{venue, city, date (YYYY-MM-DD), time (HH:MM), ticketUrl, ticketPrice, supportActs[], message}`. `201` with the gig. |
+| `GET /api/campaigns/<id>` | One gig.                                                                                                                   |
+| `PUT /api/campaigns/<id>` | Same body as POST. `409 gig_locked` once `pack_started_at` is set (BS-013 sets it).                                        |
 
 Required: venue, city, date, time, message, and a ticket link or a price. A bad form is `400 invalid_argument` with `error.fields: [{field, code}]` listing every problem at once (`code`: `missing`, `invalid`, `too_long`, `past`; `field` `ticket` means neither link nor price). Nothing is saved on a `400`. Each gig carries `locked`.
+
+## Events and AI allowance (`/api/events`, server module `events`)
+
+Events and AI cost entries are written by the server (no route writes them). Admin commands `metrics [YYYY-MM]`, `ai-caps` and `set-ai-cap` read and set them.
+
+- `GET /api/events/allowance`: the signed-in band's AI allowance for this calendar month (UTC): `{ blocked, reason, usedEur, limitEur, remainingEur, resetsOn }`. `reason` is `null`, `"band_allowance"` (the band used its own allowance) or `"global_cap"` (AI is paused for everyone; no global figures are shown). 401 when not signed in.
 
 ## AI (`Platform.sample`)
 

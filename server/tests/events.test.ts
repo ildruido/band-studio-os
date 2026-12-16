@@ -30,6 +30,8 @@ describe("cleanProps", () => {
         note: "hello",
         provider: "x".repeat(65),
         vetoed: Number.NaN,
+        reviewersInvited: 1.5,
+        unreviewed: -1,
       }),
     ).toEqual({ assetId: "a1", assets: 4 });
   });
@@ -146,6 +148,36 @@ describe.skipIf(!url)("events, cost and caps", () => {
     });
   });
 
+  it("a retry after a failure is capped and costed again; a finished step is not repeated", async () => {
+    const a = await join("e5b@example.com");
+    await pool.query("INSERT INTO ai_caps VALUES ($1, 1000000)", [a.bandId]);
+    const args = {
+      bandId: a.bandId,
+      jobKey: `retry${++n}:s`,
+      provider: "p",
+      kind: "text" as const,
+      estimateMicros: 600_000,
+    };
+    await reserveAiCall(pool, args);
+    await settleAiCall(pool, args.jobKey, { state: "failed", actualMicros: 0 });
+    // Someone else uses the room while the job waits to retry.
+    await reserveAiCall(pool, { ...args, jobKey: `other${++n}:s` });
+    expect(await reserveAiCall(pool, args)).toEqual({ ok: false, reason: "band_allowance" });
+    await pool.query(
+      "UPDATE ai_cost_entries SET state='failed', cost_micros=0 WHERE job_key LIKE 'other%'",
+    );
+    expect(await reserveAiCall(pool, args)).toMatchObject({ ok: true, replay: false });
+    await settleAiCall(pool, args.jobKey, { state: "done", actualMicros: 500_000 });
+    expect(await reserveAiCall(pool, args)).toMatchObject({ ok: true, replay: true, done: true });
+    const r = await pool.query("SELECT state, cost_micros FROM ai_cost_entries WHERE job_key=$1", [
+      args.jobKey,
+    ]);
+    expect(r.rows).toEqual([{ state: "done", cost_micros: "500000" }]);
+    await expect(
+      reserveAiCall(pool, { ...args, jobKey: "x:y", estimateMicros: 0 }),
+    ).rejects.toThrow(/positive/);
+  });
+
   it("a failed call that cost nothing frees its room", async () => {
     const a = await join("e5@example.com");
     await pool.query("INSERT INTO ai_caps VALUES ($1, 1000000)", [a.bandId]);
@@ -233,6 +265,8 @@ describe.skipIf(!url)("events, cost and caps", () => {
       });
       await settleAiCall(pool, key, { state: "done", actualMicros: micros });
     }
+    // Exporting c1 a second time must not count again.
+    await ev("c1", "campaign_exported" as never, { reviewersInvited: 2, reviewersAnswered: 0 });
     const m = await metricsFor(pool, month);
     expect(m).toMatchObject({
       campaignsStarted: 3,

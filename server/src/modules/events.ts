@@ -17,10 +17,8 @@ export type EventKind = (typeof EVENT_KINDS)[number];
  * The only properties an event may carry: ids, counts, flags and short labels. Anything else is
  * dropped, so no image, audio, file content or free text can reach the events table (domain rule).
  */
-const PROP_KEYS = new Set([
-  "assetId",
-  "assetKind",
-  "provider",
+const STRING_KEYS = new Set(["assetId", "assetKind", "provider"]);
+const COUNT_KEYS = new Set([
   "assets",
   "vetoed",
   "unreviewed",
@@ -32,10 +30,12 @@ const MAX_PROP_STRING = 64;
 export function cleanProps(raw: Record<string, unknown> = {}): Record<string, string | number> {
   const out: Record<string, string | number> = {};
   for (const [k, v] of Object.entries(raw)) {
-    if (!PROP_KEYS.has(k)) continue;
-    if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
-    else if (typeof v === "string" && v.length <= MAX_PROP_STRING && /^[\w .:-]*$/.test(v))
-      out[k] = v;
+    if (COUNT_KEYS.has(k)) {
+      // Counts are whole numbers: the metrics read them as integers.
+      if (typeof v === "number" && Number.isSafeInteger(v) && v >= 0) out[k] = v;
+    } else if (STRING_KEYS.has(k)) {
+      if (typeof v === "string" && v.length <= MAX_PROP_STRING && /^[\w .:-]*$/.test(v)) out[k] = v;
+    }
   }
   return out;
 }
@@ -59,7 +59,7 @@ export async function recordEvent(
 export type CapReason = "band_allowance" | "global_cap";
 
 export type Reservation =
-  { ok: true; jobKey: string; replay: boolean } | { ok: false; reason: CapReason };
+  { ok: true; jobKey: string; replay: boolean; done: boolean } | { ok: false; reason: CapReason };
 
 const eur = (micros: number) => micros / 1_000_000;
 const MONTH_START = "date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'";
@@ -70,7 +70,10 @@ const LOCK = 1_840_018;
 /**
  * Call BEFORE every AI call. Checks the band's and the global monthly caps and, if there is room,
  * writes a `started` cost entry at the estimate. If it says not ok, do not make the call.
- * A retry with the same jobKey returns the existing entry (replay) and charges nothing more.
+ * A retry of a step still `started` returns the existing entry (replay): one duplicate call is
+ * accepted (D-063) and nothing more is charged. A step already `done` returns `done: true` and
+ * must not be called again. A step that `failed` is checked against the caps again and, if there
+ * is room, goes back to `started` at the estimate, so a retry is capped and costed too.
  */
 export async function reserveAiCall(
   pool: pg.Pool,
@@ -83,17 +86,20 @@ export async function reserveAiCall(
     estimateMicros: number;
   },
 ): Promise<Reservation> {
+  if (!Number.isSafeInteger(a.estimateMicros) || a.estimateMicros <= 0)
+    throw new Error("estimateMicros must be a positive whole number");
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     await client.query("SELECT pg_advisory_xact_lock($1)", [LOCK]);
-    const existing = await client.query(
-      "SELECT 1 FROM ai_cost_entries WHERE job_key = $1 AND band_id = $2",
+    const existing = await client.query<{ state: string }>(
+      "SELECT state FROM ai_cost_entries WHERE job_key = $1 AND band_id = $2",
       [a.jobKey, a.bandId],
     );
-    if (existing.rows[0]) {
+    const prior = existing.rows[0]?.state;
+    if (prior === "done" || prior === "started") {
       await client.query("COMMIT");
-      return { ok: true, jobKey: a.jobKey, replay: true };
+      return { ok: true, jobKey: a.jobKey, replay: true, done: prior === "done" };
     }
     const s = await spendAndCaps(client, a.bandId);
     // Fail closed: a missing cap row blocks, it never means "unlimited".
@@ -107,11 +113,14 @@ export async function reserveAiCall(
     }
     await client.query(
       `INSERT INTO ai_cost_entries (job_key, band_id, campaign_id, provider, kind, cost_micros)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [a.jobKey, a.bandId, a.campaignId ?? null, a.provider, a.kind, Math.round(a.estimateMicros)],
+       VALUES ($1,$2,$3,$4,$5,$6)
+       ON CONFLICT (job_key) DO UPDATE
+         SET state = 'started', cost_micros = EXCLUDED.cost_micros, created_at = now(),
+             settled_at = NULL`,
+      [a.jobKey, a.bandId, a.campaignId ?? null, a.provider, a.kind, a.estimateMicros],
     );
     await client.query("COMMIT");
-    return { ok: true, jobKey: a.jobKey, replay: false };
+    return { ok: true, jobKey: a.jobKey, replay: false, done: false };
   } catch (err) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw err;
@@ -197,47 +206,58 @@ const ratio = (n: number, d: number) => (d > 0 ? n / d : null);
 
 export async function metricsFor(pool: pg.Pool, month: string): Promise<Metrics> {
   const from = `${month}-01`;
+  // Months are UTC, like the caps.
+  const win = `created_at >= ($1::date)::timestamp AT TIME ZONE 'UTC'
+    AND created_at < (($1::date + interval '1 month')::timestamp AT TIME ZONE 'UTC')`;
+  // A campaign counts once, in the month of its FIRST export; later exports of it are ignored.
+  const firstExports = `SELECT DISTINCT ON (campaign_id) campaign_id, props, created_at
+    FROM events WHERE kind = 'campaign_exported' AND campaign_id IS NOT NULL
+    ORDER BY campaign_id, created_at, id`;
   const q = async <T extends object>(sql: string) =>
     (await pool.query<T>(sql, [from])).rows[0] as T;
-  const win = "created_at >= $1::date AND created_at < ($1::date + interval '1 month')";
-  const ev = await q<{ started: string; exported: string; generated: string; regen: string }>(
+  const ev = await q<{ started: string; generated: string; kept: string }>(
     `SELECT
-       count(*) FILTER (WHERE kind = 'campaign_started') AS started,
-       count(*) FILTER (WHERE kind = 'campaign_exported') AS exported,
+       count(DISTINCT campaign_id) FILTER (WHERE kind = 'campaign_started') AS started,
        count(DISTINCT props->>'assetId') FILTER (WHERE kind = 'asset_generated') AS generated,
-       count(DISTINCT props->>'assetId') FILTER (WHERE kind = 'asset_regenerated') AS regen
+       count(DISTINCT props->>'assetId') FILTER (WHERE kind = 'asset_generated'
+         AND props->>'assetId' NOT IN (SELECT r.props->>'assetId' FROM events r
+           WHERE r.kind = 'asset_regenerated' AND r.props ? 'assetId')) AS kept
      FROM events WHERE ${win}`,
   );
-  const ex = await q<{ with_link: string; answered: string; overridden: string }>(
-    `SELECT
+  const ex = await q<{
+    exported: string;
+    with_link: string;
+    answered: string;
+    overridden: string;
+    cost: string;
+  }>(
+    `WITH f AS (SELECT * FROM (${firstExports}) x WHERE ${win})
+     SELECT
+       count(*) AS exported,
        count(*) FILTER (WHERE COALESCE((props->>'reviewersInvited')::int, 0) > 0) AS with_link,
        count(*) FILTER (WHERE COALESCE((props->>'reviewersInvited')::int, 0) > 0
          AND COALESCE((props->>'reviewersAnswered')::int, 0)
              >= COALESCE((props->>'reviewersInvited')::int, 0)) AS answered,
        count(*) FILTER (WHERE COALESCE((props->>'vetoed')::int, 0) > 0
-         OR COALESCE((props->>'unreviewed')::int, 0) > 0) AS overridden
-     FROM events WHERE kind = 'campaign_exported' AND ${win}`,
+         OR COALESCE((props->>'unreviewed')::int, 0) > 0) AS overridden,
+       COALESCE((SELECT sum(cost_micros) FROM ai_cost_entries c
+                 WHERE c.campaign_id IN (SELECT campaign_id FROM f)), 0) AS cost
+     FROM f`,
   );
-  const cost = await q<{ total: string; exported_cost: string }>(
-    `SELECT
-       COALESCE(sum(cost_micros), 0) AS total,
-       COALESCE(sum(cost_micros) FILTER (WHERE campaign_id IN
-         (SELECT campaign_id FROM events WHERE kind = 'campaign_exported')), 0) AS exported_cost
-     FROM ai_cost_entries WHERE ${win}`,
+  const total = await q<{ total: string }>(
+    `SELECT COALESCE(sum(cost_micros), 0) AS total FROM ai_cost_entries WHERE ${win}`,
   );
-  const exported = Number(ev.exported);
-  const generated = Number(ev.generated);
+  const exported = Number(ex.exported);
   return {
     month,
     campaignsStarted: Number(ev.started),
     campaignsExported: exported,
-    aiCostEur: eur(Number(cost.total)),
-    aiCostPerExportedCampaignEur: exported ? eur(Number(cost.exported_cost)) / exported : null,
+    aiCostEur: eur(Number(total.total)),
+    // The whole cost of the campaigns first exported this month, whenever it was spent.
+    aiCostPerExportedCampaignEur: exported ? eur(Number(ex.cost)) / exported : null,
     reviewerResponse: ratio(Number(ex.answered), Number(ex.with_link)),
     overrideRate: ratio(Number(ex.overridden), exported),
-    keptWithoutRegenerating: generated
-      ? 1 - Math.min(generated, Number(ev.regen)) / generated
-      : null,
+    keptWithoutRegenerating: ratio(Number(ev.kept), Number(ev.generated)),
   };
 }
 
@@ -310,7 +330,7 @@ const factory: ModuleFactory = ({ pool }) => ({
       async run(args, p) {
         const [who, amount] = args;
         const value = Number(amount);
-        if (!who || amount === undefined || !Number.isFinite(value) || value < 0)
+        if (!who || !amount?.trim() || !Number.isFinite(value) || value < 0)
           throw new Error("usage: set-ai-cap <global|band-default|band-id> <EUR>");
         const scope = who === "band-default" ? "band_default" : who;
         if (scope !== "global" && scope !== "band_default") {
