@@ -192,6 +192,14 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
 - Status: built. Flaky sign-up found: the test helper's emails came from the clock plus a per-process counter, so two e2e workers could pick the same email in one millisecond; now unique. The server's description words are in `server/src/i18n/`; the export file's own labels (`TXT` in `server/src/export/bundle.ts`) are still in the code (follow-up).
 
+### BS-008 File harness ideas for files, relational data and a job queue
+- Why: The web stack asks apps to request these modules before building around a gap; the gaps must be on record.
+- Acceptance criteria:
+  - [ ] Given the web stack's gaps (file uploads, relational data, a job queue), when the harness-idea skill is used, then one issue per gap is open on app-studio, each stating what this app needs.
+  - [ ] Our own modules stay marked interim in the stack notes until the harness answers.
+- Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
+- Status: done. Three issues filed on app-studio with the `harness-idea` label: files [#485](https://github.com/ildruido/app-studio/issues/485), relational data [#486](https://github.com/ildruido/app-studio/issues/486), job queue [#487](https://github.com/ildruido/app-studio/issues/487). Our own modules stay marked interim in the stack notes (CLAUDE.md). No duplicate was found; nothing else in app-studio was touched. The answers arrive at the next `harness-sync`.
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -210,13 +218,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] The report says whether the free tier is valid for the EU option, and what it costs at pilot size.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 3. First candidate Cloudflare R2 (EU).
 - Result: desk part done, live part owed (BS-037); decision D-059 (R2 EU, short signed links, our server enforces the size limit); report in [docs/spikes/bs-003-storage-and-signed-links.md](spikes/bs-003-storage-and-signed-links.md). Not blocking: the build uses the server-upload fallback.
-
-### BS-008 File harness ideas for files, relational data and a job queue
-- Why: The web stack asks apps to request these modules before building around a gap; the gaps must be on record.
-- Acceptance criteria:
-  - [ ] Given the web stack's gaps (file uploads, relational data, a job queue), when the harness-idea skill is used, then one issue per gap is open on app-studio, each stating what this app needs.
-  - [ ] Our own modules stay marked interim in the stack notes until the harness answers.
-- Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
 
 ## Backlog
 ### BS-012 Walking skeleton: generate and view one flyer
