@@ -136,6 +136,14 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Status: the switch and all current screens are built (PR 84, D-065). Not yet met: generated copy following the language (no generator until BS-012, which must send the language with the generate request) and accents on a flyer with the bundled fonts (library done in BS-035; no flyer screen yet). Switching reloads the page and clears unfinished forms (BS-049).
 - Spike findings: Satori needs TrueType fonts (OpenType/CFF Inter broke the PDF route); Liberation Sans (TTF) was clean. Accents, euro sign and typographic apostrophe checked in BS-002 (D-060).
 
+### BS-051 Show the driver why AI is blocked
+- Why: When a cap stops a call the driver must see why, in their language (BS-018).
+- Acceptance criteria:
+  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
+  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
+- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
+- Status: built (BS-051): the allowance reports blocked below `MIN_CALL_MICROS` (EUR 0.10, a guess that must stay at or below the smallest real call estimate), and `src/ai/allowance.ts` gives `loadAllowance` and `blockedMessage` (EN/IT). No screen calls them yet: BS-012 to BS-014 must call `loadAllowance` first and show `blockedMessage` instead of starting a job. Recorded edges: a retry across a month boundary counts in the first month; a replay of an already started job passes even when the allowance now reads blocked.
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -299,13 +307,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
   - [ ] Export description strings move into the i18n files (BS-020).
 - Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
-
-### BS-051 Show the driver why AI is blocked
-- Why: When a cap stops a call the driver must see why, in their language (BS-018).
-- Acceptance criteria:
-  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
-  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
-- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
 
 ### BS-052 Check the real client address behind Render
 - Why: The review-link rate limit counts per address; behind Render's proxy it only works if `X-Forwarded-For` carries the real client.
