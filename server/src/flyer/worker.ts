@@ -3,9 +3,10 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 import { renderFlyerPack, type FlyerFiles } from "./render.js";
 import type { GigText } from "./layout.js";
 
-type Job = { gig: GigText; art: Uint8Array };
+type Job = { kind: "flyer-pack"; gig: GigText; art: Uint8Array };
+const TIMEOUT_MS = 60_000;
 
-if (!isMainThread && parentPort) {
+if (!isMainThread && parentPort && (workerData as Job | null)?.kind === "flyer-pack") {
   const { gig, art } = workerData as Job;
   renderFlyerPack(gig, Buffer.from(art)).then(
     (files) => parentPort!.postMessage({ ok: true, files }),
@@ -18,9 +19,13 @@ export function renderFlyerPackInWorker(gig: GigText, art: Buffer): Promise<Flye
   return new Promise((resolve, reject) => {
     const ts = import.meta.url.endsWith(".ts");
     const worker = new Worker(new URL(import.meta.url), {
-      workerData: { gig, art } satisfies Job,
+      workerData: { kind: "flyer-pack", gig, art } satisfies Job,
       execArgv: ts ? ["--import", "tsx"] : [],
     });
+    const timer = setTimeout(() => {
+      void worker.terminate();
+      reject(new Error("flyer render timed out"));
+    }, TIMEOUT_MS);
     worker.once("message", (m: { ok: boolean; files?: FlyerFiles; error?: string }) =>
       m.ok && m.files
         ? resolve({
@@ -32,6 +37,7 @@ export function renderFlyerPackInWorker(gig: GigText, art: Buffer): Promise<Flye
         : reject(new Error(m.error ?? "flyer render failed")),
     );
     worker.once("error", reject);
+    worker.once("exit", () => clearTimeout(timer));
     worker.once("exit", (code) => code !== 0 && reject(new Error(`flyer worker exited ${code}`)));
   });
 }

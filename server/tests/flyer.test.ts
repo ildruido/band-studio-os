@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  ArtError,
   canRender,
   fixtureArt,
   layoutFlyer,
@@ -127,4 +128,15 @@ describe("flyer pack", () => {
     expect(pngSize(files.feed)).toEqual([1080, 1350]);
     expect(files.a3.subarray(0, 5).toString()).toBe("%PDF-");
   }, 30_000);
+
+  it("refuses art that is not PNG or JPEG instead of printing a blank flyer", async () => {
+    const webp = Buffer.concat([Buffer.from("RIFF\0\0\0\0WEBPVP8 "), Buffer.alloc(32)]);
+    await expect(renderFlyerPack(normal, webp)).rejects.toBeInstanceOf(ArtError);
+    await expect(renderFlyerPack(normal, Buffer.alloc(0))).rejects.toBeInstanceOf(ArtError);
+  });
+
+  it("drops emoji and control characters rather than printing empty boxes", () => {
+    const l = layoutFlyer({ band: "🔥 Fuoco\u0000 🎸 Live" }, "feed");
+    expect(l.lines.map((x) => x.text).join(" ")).toBe("Fuoco Live");
+  });
 });

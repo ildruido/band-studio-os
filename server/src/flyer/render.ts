@@ -9,10 +9,14 @@ import { layoutFlyer, PAGE_MM, type Format, type GigText, type Layout } from "./
 
 const FAMILY = "Liberation Sans";
 
+export class ArtError extends Error {}
+
+/** Only PNG and JPEG: the renderers cannot read anything else (WebP would vanish silently). */
 function sniffMime(art: Buffer): string {
-  if (art[0] === 0xff && art[1] === 0xd8) return "image/jpeg";
-  if (art.subarray(8, 12).toString() === "WEBP") return "image/webp";
-  return "image/png";
+  if (art.length > 8 && art.subarray(0, 8).toString("hex") === "89504e470d0a1a0a")
+    return "image/png";
+  if (art.length > 3 && art[0] === 0xff && art[1] === 0xd8 && art[2] === 0xff) return "image/jpeg";
+  throw new ArtError("flyer art must be a PNG or JPEG image");
 }
 
 type Layers = "all" | "art" | "text";
@@ -21,13 +25,14 @@ const abs = { position: "absolute", display: "flex" } as const;
 
 function element(layout: Layout, art: Buffer, layers: Layers) {
   const { width, height } = layout;
-  const artNode = {
+  const mime = layers === "text" ? "" : sniffMime(art);
+  const artNode = () => ({
     type: "img",
     props: {
-      src: `data:${sniffMime(art)};base64,${art.toString("base64")}`,
+      src: `data:${mime};base64,${art.toString("base64")}`,
       style: { ...abs, left: 0, top: 0, width, height, objectFit: "cover" },
     },
-  };
+  });
   // Darkens the lower part so the text stays readable on any art (PNG route; the PDF route draws
   // the same shade natively, because SVG gradients with transparency print badly).
   const shadeNode = {
@@ -61,10 +66,10 @@ function element(layout: Layout, art: Buffer, layers: Layers) {
   }));
   const children =
     layers === "art"
-      ? [artNode]
+      ? [artNode()]
       : layers === "text"
         ? textNodes
-        : [artNode, shadeNode, ...textNodes];
+        : [artNode(), shadeNode, ...textNodes];
   return {
     type: "div",
     props: { style: { ...abs, left: 0, top: 0, width, height, fontFamily: FAMILY }, children },
@@ -139,12 +144,11 @@ export type FlyerFiles = {
 
 /** All four files for one gig, from one layout. */
 export async function renderFlyerPack(gig: GigText, art: Buffer): Promise<FlyerFiles> {
-  const [feed, story, a4, a3] = await Promise.all([
-    flyerPng(gig, art, "feed"),
-    flyerPng(gig, art, "story"),
-    flyerPdf(gig, art, "a4"),
-    flyerPdf(gig, art, "a3"),
-  ]);
+  // One after another: peak memory matters more than speed on a small instance (D-060).
+  const feed = await flyerPng(gig, art, "feed");
+  const story = await flyerPng(gig, art, "story");
+  const a4 = await flyerPdf(gig, art, "a4");
+  const a3 = await flyerPdf(gig, art, "a3");
   return { feed, story, a4, a3 };
 }
 

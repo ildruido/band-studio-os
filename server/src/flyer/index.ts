@@ -1,4 +1,4 @@
-export { renderFlyerPack, flyerPng, flyerPdf, flyerSvg, fixtureArt } from "./render.js";
+export { renderFlyerPack, flyerPng, flyerPdf, flyerSvg, fixtureArt, ArtError } from "./render.js";
 export type { FlyerFiles } from "./render.js";
 export { renderFlyerPackInWorker } from "./worker.js";
 export { layoutFlyer, wrap } from "./layout.js";

@@ -1,6 +1,6 @@
 // The one flyer layout. Every size is a fraction of the page width, never a pixel count, so the
 // same layout makes the feed post, the 9:16 story and the A4 and A3 print files (D-060).
-import { textWidth } from "./fonts.js";
+import { canRender, textWidth } from "./fonts.js";
 
 export type Format = "feed" | "story" | "a4" | "a3";
 export type GigText = {
@@ -104,7 +104,23 @@ function fitField(text: string, base: number, weight: 400 | 700, maxLines: numbe
   return { size, lines };
 }
 
-export function layoutFlyer(gig: GigText, format: Format): Layout {
+/** Control characters out, whitespace collapsed, and characters the bundled font cannot draw
+ *  (emoji, CJK, Arabic) dropped, so a page never shows empty boxes. */
+export function cleanText(text: string | undefined): string {
+  return [...(text ?? "").replace(/\s+/g, " ")]
+    .filter((ch) => (ch >= " " && ch !== "\x7f" && canRender(ch)) || ch === " ")
+    .join("")
+    .trim();
+}
+
+export function layoutFlyer(gigIn: GigText, format: Format): Layout {
+  const gig: GigText = {
+    band: cleanText(gigIn.band),
+    title: cleanText(gigIn.title),
+    date: cleanText(gigIn.date),
+    venue: cleanText(gigIn.venue),
+    extra: cleanText(gigIn.extra),
+  };
   const width = RENDER_WIDTH;
   const height = Math.round(width * ASPECT[format]);
   const maxW = width * (1 - 2 * MARGIN_X) * FIT_MARGIN;
