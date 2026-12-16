@@ -6,6 +6,13 @@
 - **Later:** BS-025, BS-026, BS-027, BS-028, BS-029, BS-030, BS-031, BS-032
 
 ## In progress
+### BS-006 Spike 6: brief-to-prompt
+- Why: Check that the band's identity (grit, "never like this", references as a description) changes the output in a way a bandmate can see.
+- Acceptance criteria:
+  - [ ] Given two different band identities, when the same gig is generated for each, then the outputs are clearly different and a person can tell which fits which band.
+  - [ ] Given the Grit slider at both ends, when the same band is generated, then the difference is visible.
+  - [ ] The report says which identity inputs matter and which do nothing.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider. Shares its output with the blind test (E2).
 
 ## To test
 ### BS-002 Spike 2: flyer compose test
@@ -48,14 +55,6 @@
   - [ ] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
   - [ ] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 4. Covers how jobs are claimed without double work (lease and retry).
-
-### BS-006 Spike 6: brief-to-prompt
-- Why: Check that the band's identity (grit, "never like this", references as a description) changes the output in a way a bandmate can see.
-- Acceptance criteria:
-  - [ ] Given two different band identities, when the same gig is generated for each, then the outputs are clearly different and a person can tell which fits which band.
-  - [ ] Given the Grit slider at both ends, when the same band is generated, then the difference is visible.
-  - [ ] The report says which identity inputs matter and which do nothing.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider. Shares its output with the blind test (E2).
 
 ### BS-007 Spike 7: AI-content marking
 - Why: Find out whether we can mark generated images in a machine-readable way and what we must do under EU rules.
