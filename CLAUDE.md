@@ -40,7 +40,7 @@ Read by the app-studio harness skills and its health check.
 
 ### Stack notes
 
-- **Build / QA / Release / Preview:** the `web` pack: see `.claude/packs/web/STACK.md`, `QA.md` and `RELEASE.md`. Hosting is Render (paid small plan, EU). Files, image generation, jobs and review links are our own modules in `server/src/modules/` (interim until the harness has `files`, `relational` and job-queue modules; see the architecture handoff, section 9).
+- **Build / QA / Release / Preview:** the `web` pack: see `.claude/packs/web/STACK.md`, `QA.md` and `RELEASE.md`. Hosting is Render (paid small plan, EU). Files, image generation, jobs and review links are our own modules in `server/src/modules/` (interim until the harness has `files`, `relational` and job-queue modules; requested as app-studio issues [#485](https://github.com/ildruido/app-studio/issues/485), [#486](https://github.com/ildruido/app-studio/issues/486) and [#487](https://github.com/ildruido/app-studio/issues/487); see the architecture handoff, section 9).
 
 ## Roles
 
