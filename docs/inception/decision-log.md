@@ -8,6 +8,12 @@ Newest first. Each entry: id, date, decision, why, alternatives, who decided, st
 - Why: BS-002 spike: sharp correct Italian text, about 3 s per pack on one core, one layout keeps all outputs matching; peak memory 380-510 MB.
 - Decided by: Claude (technical, BS-002)
 
+### D-059 Files: R2 EU with short signed links; size limit enforced by our server (2026-12-16)
+- Status: Active
+- Decision: Plan on Cloudflare R2 (EU jurisdiction) with 5-minute signed links. The server only signs sizes within the limit and checks the real size after upload, because R2 has no documented upload size rule. Falls back to uploading through our server if phones fail the live test (BS-003 still owes that test).
+- Why: R2 free tier covers pilot size; cost is near zero.
+- Decided by: Claude (spike BS-003)
+
 ### D-058 North Star is exported campaigns per month; approval read through supporting metrics (2026-12-16)
 - Status: Active
 - Supersedes: D-021

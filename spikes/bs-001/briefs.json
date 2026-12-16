@@ -1,0 +1,45 @@
+[
+  {
+    "id": "B1",
+    "band": "Cinghiale Elettrico",
+    "genre": "garage rock, Turin",
+    "grit": 4,
+    "vibe": "sweaty basement show, photocopied zine, red and black, xerox grain",
+    "never": [
+      "neon cyberpunk",
+      "glossy corporate gradients",
+      "stock-photo crowds",
+      "cartoon mascots"
+    ]
+  },
+  {
+    "id": "B2",
+    "band": "The Lost Harbours",
+    "genre": "indie folk-rock, Bristol",
+    "grit": 2,
+    "vibe": "foggy coast at dawn, hand-painted, muted teal and ochre, warm film grain",
+    "never": ["neon", "3D render look", "fantasy art", "glitter", "lens flare"]
+  },
+  {
+    "id": "B3",
+    "band": "Vespa Funebre",
+    "genre": "post-punk, Bologna",
+    "grit": 5,
+    "vibe": "brutalist concrete, torn paper collage, harsh flash photography, black and acid yellow",
+    "never": [
+      "pastel colours",
+      "smiling people",
+      "watercolour",
+      "gradients",
+      "generic skull-and-roses"
+    ]
+  },
+  {
+    "id": "B4",
+    "band": "Marlene & the Static",
+    "genre": "dream pop, Manchester",
+    "grit": 1,
+    "vibe": "soft overexposed 90s photo, pink haze, handwritten marks",
+    "never": ["dark horror", "heavy metal imagery", "neon grid", "text or letters in the image"]
+  }
+]
