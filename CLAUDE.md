@@ -1,71 +1,46 @@
 # Band Studio OS — project instructions
 
-**Phase: Inception** (App profile Phase: discovery). No production code until Ale signs off on the exit gate. Follow the discovery module's workflow ([WORKFLOW.md](.claude/packs/discovery/WORKFLOW.md)) and its skills, reading the Discovery profile below. [docs/inception/workflow.md](docs/inception/workflow.md) keeps this app's original inception plan and 11 exit criteria as history.
+**Phase: Build** (App profile Phase: build). Inception closed on 2026-12-16 (D-055); its documents in [docs/inception/](docs/inception/) are history, except the [decision log](docs/inception/decision-log.md), which stays the home for product decisions. The plan is [docs/BACKLOG.md](docs/BACKLOG.md) and the requirements are [docs/PRD.md](docs/PRD.md). Work goes through the `build-feature` skill, one backlog item per PR.
 
 - Ask Ale only product decisions, one question at a time, each with a recommended answer. Decide technical details yourself and record them in the PR description.
 - English everywhere: docs, commits, PRs and chat.
-- One PR per artifact. Inception-only exception to app-studio's "never commit straight to `main`": typos and decision log entries may go straight to `main` from a local session. A cloud session can push only its own branch, so it opens a PR for those too. `new-app` drops this exception when inception closes.
-- Merge your own PR as soon as the task is done and CI is green. The `Harness` workflow checks harness and docs PRs. There are no code tests yet (inception), so say so when you merge.
-- Keep [docs/inception/status.md](docs/inception/status.md) current: update it in the same PR whenever an artifact's status or an open PR/risk changes.
-- Every piece of research follows the `research` skill and its method ([FRAMEWORK.md](.claude/packs/research/FRAMEWORK.md)), during and after inception.
-- Log every product decision in [docs/inception/decision-log.md](docs/inception/decision-log.md) in the same turn. This decision log stays the home for product decisions after inception too.
-- `app-studio` is the build-phase harness. Read it, but never change it from here (no edits or PRs). An idea for improving the harness, including our discovery and inception skills once they're proven, goes through the `harness-idea` skill, which opens an issue there. Pull harness updates only when asked, with `harness-sync`. Its core (version pinned in `.claude/studio/lock.json`) was installed early, only so the health check and the `Harness` workflow guard this repo during inception. The build-phase skills (`build-feature`, `release`, `test-handoff`) aren't used until inception closes. `new-app` then adds the stack packs and merges the rest of the template into this file.
+- Merge your own PR as soon as the task is done and CI is green (see "Git workflow"). Never commit straight to `main`.
+- Every piece of research follows the `research` skill and its method ([FRAMEWORK.md](.claude/packs/research/FRAMEWORK.md)).
+- Log every product decision in [docs/inception/decision-log.md](docs/inception/decision-log.md) in the same turn (`node .claude/hooks/decisions.mjs add ...`).
+- `app-studio` is the harness. Read it, but never change it from here (no edits or PRs). An idea for improving the harness goes through the `harness-idea` skill, which opens an issue there. Pull harness updates only when asked, with `harness-sync`.
 
 ## App profile
 
-Read by the app-studio harness skills and its health check. Values marked TBD are decided during inception and filled in by `new-app` at sign-off.
+Read by the app-studio harness skills and its health check. 
 
 | Field          | Value |
 | -------------- | ----- |
 | App            | Band Studio OS (working title) |
-| Phase          | discovery |
+| Phase          | build |
 | Id prefix      | `BS` (backlog items are `BS-001`, `BS-002`, …) |
-| Stack          | TBD (not decided yet; chosen in the architecture handoff) |
-| User           | Ale, as the active member of an emergent indie or rock band |
+| Stack          | web plus user, with our own modules for files, text and image generation, jobs and review links |
+| User           | The driver of an emergent indie or rock band; bandmates review by link |
 | Repo           | https://github.com/ildruido/band-studio-os (private) |
-| Release target | TBD (not decided yet) |
-| Preview target | none |
-| Capabilities   | TBD (not decided yet) |
-| AI plan        | TBD (not decided yet; architecture handoff) |
-| AI             | off (no AI module on) |
-| Access model   | TBD (not decided yet; architecture handoff) |
-| Storage shape  | TBD (not decided yet; architecture handoff) |
+| Release target | Render, paid small plan, EU region (Frankfurt) |
+| Preview target | none during the pilot |
+| Capabilities   | Identity setup, gig setup, AI pack generation, curate, approval by link, export bundle, events |
+| AI plan        | Claude for text and a chosen provider for images, both through our own adapter in the worker; per-band allowance and a hard global cap in Postgres; a cost entry on every call; AI-content marking on outputs |
+| AI             | on |
+| Access model   | Invite-only: the free pilot bands are invited; reviewers use a private link, no account |
+| Storage shape  | Postgres tables of our own for data; object storage with signed links for files |
 | Decision log   | `docs/inception/decision-log.md` (stays the home for product decisions after inception) |
+| AI public use  | Not needed: sign-in is invite-only. Before open sign-up is allowed, a hard global AI spend cap and a per-band allowance must exist (decide then) |
 
 ### Domain rules
 
 - Authenticity first: generated material amplifies the band's own identity, never generic corporate polish.
-- Human in the loop: nothing is published without a band member's approval.
+- Human in the loop: nothing is exported or published without a band member's approval, enforced on the server.
+- No raw media (images, audio) in analytics events. EU hosting; a band's data is deletable on request.
+- AI public use: not needed while sign-in is invite-only; decide before open sign-up.
 
 ### Stack notes
 
-- **Build / QA / Release / Preview:** TBD (not decided yet).
-
-## Discovery profile
-
-The discovery skills are generic: they read this section for everything about this product. Keep it current as the documents evolve (`node .claude/hooks/app-setup.mjs discovery-profile set "Row=value"`). What each row means: `.claude/packs/discovery/STACK.md`.
-
-| Field | Value |
-| --- | --- |
-| Product        | Band Studio OS (working title): an AI-powered control room for emergent, independent bands |
-| Target users   | Low-budget, time-poor indie and rock bands, usually run by one or two active members |
-| Starting idea  | `docs/inception/starting-idea.md` (a starting point, not a fixed plan) |
-| Docs folder    | `docs/inception/` |
-| Sign-off mode  | autonomous with record |
-| Exit criteria  | default; criterion 3 is proven by docs/research/research-plan.md (this app has no hypotheses.md); add: project and app repo set up on the harness; add: Product Brief Pack in docs/brief-pack/ (D-036) |
-| Principles     | Authenticity first: amplify a band's grit and subcultural identity, never sanitized corporate polish. Human in the loop: the AI proposes, the band curates; nothing is published without approval. |
-| Domain risks   | Music copyright, likeness and image rights, AI generation cost (video and media), and uploading large media files. |
-| Prototype look and feel | Gritty and subcultural, phone-first. Fake data uses realistic band names, venues and flyers. |
-
-### Discovery profile notes
-
-Facts the Discovery profile has no row for. They replace the old Inception profile (its other rows moved into the table above).
-
-- **Market segments:** band and artist tools, AI design and content tools, social schedulers, and DIY help (friends, freelancers).
-- **Key concepts:** Identity Studio (brand context, Grit slider, anti-moodboard, lore), Consensus Engine (drivers and reviewers, swipe-to-vote), Staged Campaign Wizard (gig promotion: setup, pre-gig blitz, post-gig momentum).
-- **Optional skills:** `product-management:*`, `anthropic-skills:deep-research`, `frontend-design` (used when available; `frontend-design` for prototypes).
-- **Documents named differently from the module's defaults:** the hypotheses live in `docs/research/research-plan.md` (no `hypotheses.md`); the old 11 exit criteria are in `docs/inception/workflow.md` (history), and the Exit criteria row above maps them onto the default list.
-- **Research method:** no difference from the module's `FRAMEWORK.md` worth keeping (checked when the module replaced the app's own copy; see `docs/research/framework.md`).
+- **Build / QA / Release / Preview:** the `web` pack: see `.claude/packs/web/STACK.md`, `QA.md` and `RELEASE.md`. Hosting is Render (paid small plan, EU). Files, image generation, jobs and review links are our own modules in `server/src/modules/` (interim until the harness has `files`, `relational` and job-queue modules; see the architecture handoff, section 9).
 
 ## Roles
 
