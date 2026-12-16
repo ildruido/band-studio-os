@@ -7,7 +7,13 @@ import { crc32 } from "node:zlib";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Builder, LocalSigner, Reader } from "@contentauth/c2pa-node";
+import type { LocalSigner } from "@contentauth/c2pa-node";
+
+// The native C2PA library loads on first use, so the server starts (and everything else works)
+// even where it cannot load; only marking and checking need it (BS-054).
+type C2pa = typeof import("@contentauth/c2pa-node");
+let c2paLib: Promise<C2pa> | undefined;
+const c2pa = () => (c2paLib ??= import("@contentauth/c2pa-node"));
 
 export type MarkMime = "image/png" | "image/jpeg" | "application/pdf";
 
@@ -107,14 +113,15 @@ export type Signer = ReturnType<typeof LocalSigner.newSigner>;
 
 /** Production: a certificate chain and key from the environment. Until BS-042 delivers a real one,
  *  non-production runs sign with a throwaway test certificate (checkers show "untrusted"). */
-export function loadSigner(env: NodeJS.ProcessEnv = process.env): Signer {
+export async function loadSigner(env: NodeJS.ProcessEnv = process.env): Promise<Signer> {
   const chain = env.C2PA_CERT_CHAIN_PEM;
   const key = env.C2PA_PRIVATE_KEY_PEM;
-  if (chain && key) return LocalSigner.newSigner(Buffer.from(chain), Buffer.from(key), "es256");
   // Fail closed: an unmarked export must never happen in production by accident.
-  if (env.NODE_ENV === "production") throw new Error("C2PA signing certificate is not configured");
-  const t = makeTestCertificate();
-  return LocalSigner.newSigner(Buffer.from(t.chain), Buffer.from(t.key), "es256");
+  if (!(chain && key) && env.NODE_ENV === "production")
+    throw new Error("C2PA signing certificate is not configured");
+  const { LocalSigner } = await c2pa();
+  const pem = chain && key ? { chain, key } : makeTestCertificate();
+  return LocalSigner.newSigner(Buffer.from(pem.chain), Buffer.from(pem.key), "es256");
 }
 
 /** A throwaway chain for tests and local runs. Never used in production, never committed. */
@@ -200,6 +207,7 @@ export async function markFile(
   if (!isMarked(flag)) return file;
   // XMP/IPTC first (images only: PDF XMP was not proven in BS-007, so a PDF carries C2PA only).
   const withXmp = mime === "application/pdf" ? file : embedXmp(file, mime, flag.aiSourceType);
+  const { Builder } = await c2pa();
   const builder = await Builder.withJsonAsync({
     claim_generator_info: [{ name: CREATOR_TOOL, version: "0" }],
     assertions: [
@@ -233,6 +241,7 @@ export async function checkMarks(
   const text = file.toString("latin1");
   const xmp = text.includes(`${IPTC}${sourceType}`) && text.includes("DigitalSourceType");
   try {
+    const { Reader } = await c2pa();
     const reader = await Reader.fromAsset({ buffer: file, mimeType: mime });
     const store = reader?.json() as
       { validation_state?: string; manifests?: Record<string, unknown> } | undefined;

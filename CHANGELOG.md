@@ -4,6 +4,7 @@
 
 ### Changed
 
+- The server now starts even on a machine where the signing library for "made with AI" marks cannot load; only exporting AI images needs it. A new `server/smoke/docker-smoke.sh` checks the production image (fonts, flyer, marked PNG) (BS-054).
 - The reference-image sentence now says plainly that fans, crowds, minors and other people's artwork are not allowed (English and Italian); renaming the band now counts as a new identity version; the identity screens have a request limit per band (BS-048).
 
 ### Added

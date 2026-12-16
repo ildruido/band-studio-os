@@ -144,6 +144,13 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
 - Status: built (BS-051): the allowance reports blocked below `MIN_CALL_MICROS` (EUR 0.10, a guess that must stay at or below the smallest real call estimate), and `src/ai/allowance.ts` gives `loadAllowance` and `blockedMessage` (EN/IT). No screen calls them yet: BS-012 to BS-014 must call `loadAllowance` first and show `blockedMessage` instead of starting a job. Recorded edges: a retry across a month boundary counts in the first month; a replay of an already started job passes even when the allowance now reads blocked.
 
+### BS-054 Docker smoke check
+- Why: The image has not been built since the flyer fonts and the native C2PA library arrived.
+- Acceptance criteria:
+  - [ ] Given the production Docker image on node:22-slim, then the flyer renders with the bundled fonts and a marked PNG verifies, and the C2PA library loads lazily so startup does not fail without it.
+- Notes: From BS-020 and BS-035. Not run on Render; sizing is BS-033.
+- Status: done. `bash server/smoke/docker-smoke.sh` builds the image and checks both criteria; it passed on node:22-slim (Debian, Node 22). It found one real problem: the C2PA library was loaded at start-up, so a machine that cannot load it would have stopped the whole server. It now loads on first use. Not on Render; no CI job runs it yet (needs Docker and Docker Hub access).
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -319,12 +326,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Acceptance criteria:
   - [ ] Given an export that fails, then the driver sees a plain message in their language and can try again.
 - Notes: From BS-017.
-
-### BS-054 Docker smoke check
-- Why: The image has not been built since the flyer fonts and the native C2PA library arrived.
-- Acceptance criteria:
-  - [ ] Given the production Docker image on node:22-slim, then the flyer renders with the bundled fonts and a marked PNG verifies, and the C2PA library loads lazily so startup does not fail without it.
-- Notes: From BS-020 and BS-035. Not run on Render; sizing is BS-033.
 
 ### BS-055 Handle provider images that already carry marks
 - Why: Some image providers add their own C2PA data; signing on top must not break or drop it.
