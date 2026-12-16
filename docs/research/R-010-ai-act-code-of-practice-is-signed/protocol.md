@@ -51,4 +51,4 @@ One session. Stop and report what is left.
 
 ## Deviations
 
-- None yet.
+- 2026-12-16: The search read the primary texts end to end and searched inside them, plus two web searches, instead of running each planned query one by one. The planned disconfirming queries were covered by checking the Code's single-layer exceptions, the Commission's opinion and Article 99(6). Effect: fewer independent secondary sources; conclusions rest on primary texts.
