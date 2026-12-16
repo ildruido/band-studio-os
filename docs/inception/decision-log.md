@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-061 Review link: the veto reason is optional (2026-12-16)
+- Status: Active
+- Decision: On the review page a veto asks for a short reason but does not require one: four one-tap reasons or a few typed words, or just send. Expired, revoked and unknown links each show a clear message and no data.
+- Why: BS-005: keeps a veto to two taps; approvals never block anyway (D-057), and a required note on a phone adds friction that lowers reviewer response (H-05).
+- Decided by: Claude, spike BS-005 (small product call; Ale can reverse)
+
 ### D-060 Flyers, stories and print files come from one Satori template; print route is Satori SVG to PDF (2026-12-16)
 - Status: Active
 - Decision: One template makes the feed flyer, 9:16 story, A4 and A3: Satori and resvg for images, Satori SVG into pdfkit for vector print PDFs (pdf-lib with a TrueType font is the fallback). Art for A3 should be at least about 90 ppi (125 preferred), so ask providers for 2048 px or more on the long side. Rendering runs in a worker; a 512 MB plan is too tight, so production needs a 1 GB plan or child-process rendering (instance size and its monthly cost are still to be chosen).
