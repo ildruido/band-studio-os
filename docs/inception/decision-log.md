@@ -2,6 +2,13 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-058 North Star is exported campaigns per month; approval read through supporting metrics (2026-12-16)
+- Status: Active
+- Supersedes: D-021
+- Decision: The North Star is exported campaigns per month (was approved campaigns per month). Supporting metrics: 'feels like us' is read from assets kept without regenerating and from approvals with no veto; repeat use counts exported campaigns; two new tracked metrics, reviewer response and override rate. Targets stay open.
+- Why: Approvals never block (D-057), so approval can no longer be part of the count (Ale, 2026-12-16).
+- Decided by: the App Creator
+
 ### D-057 Approvals never block: the driver can always export or publish (2026-12-16)
 - Status: Active
 - Decision: Bandmate approval is advice, not a gate. The driver can always export, publish or force any step, whether bandmates approved, vetoed or never answered. Approvals and vetoes are recorded and shown, and an export notes which assets were not approved. This supersedes D-040's rule that any veto blocks and that the server refuses to export unapproved assets. Review links, first names and the decision record stay as in D-040.
@@ -282,6 +289,7 @@ Newest first. Each entry: id, date, decision, why, alternatives, who decided, st
 - **Status:** active
 
 ### D-021 North Star is approved campaigns per month
+- Status: Superseded by D-058 (2026-12-16)
 - **Date:** 2026-11-04
 - **Decision:** The North Star metric is approved campaigns per month: gig campaigns that all required bandmates approved and the driver exported. Supporting metrics, guardrails and targets are Claude's provisional proposals (see [success-metrics.md](success-metrics.md)) until E3 sets real numbers.
 - **Why:** Bandmate approval proves the output feels like "us" (H-01) and maps to pay-per-campaign revenue (H-03).
