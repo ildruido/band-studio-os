@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type pg from "pg";
+import { commit, inBandTransaction } from "../identity-version.js";
 import type { ModuleFactory, ResolveUser } from "../module-loader.js";
 
 export interface Band {
@@ -65,10 +66,14 @@ const factory: ModuleFactory = ({ pool }) => ({
       if (!name || name.length > MAX_BAND_NAME || /[\u0000-\u001f\u007f]/.test(name))
         return fail(c, 400, "invalid_argument", `name must be 1 to ${MAX_BAND_NAME} characters`);
       const band = c.get("band");
-      await pool.query("UPDATE bands SET name = $2, updated_at = now() WHERE id = $1", [
-        band.id,
-        name,
-      ]);
+      // A rename is an identity change: it counts as a new identity version like any other edit.
+      await inBandTransaction(pool, band.id, async (client) => {
+        await client.query("UPDATE bands SET name = $2, updated_at = now() WHERE id = $1", [
+          band.id,
+          name,
+        ]);
+        await commit(client, band.id);
+      });
       return c.json({ id: band.id, name });
     });
 

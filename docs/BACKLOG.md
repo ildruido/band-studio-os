@@ -21,6 +21,14 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-048 Identity policy fixes
+- Why: Small gaps in the identity form left by BS-010 touch consent and versioning.
+- Acceptance criteria:
+  - [ ] Given the rights sentence at upload, then it also names the D-044 exclusions (fans, crowds, minors, other people's artwork).
+  - [ ] Given a band rename, then the identity version changes like any other identity edit.
+  - [ ] Given the identity routes, then they have a rate limit.
+- Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
+
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -273,14 +281,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given a 20 MB export, then peak memory stays well below today's figure and the number is recorded.
   - [ ] Existing rows are moved without loss.
 - Notes: From BS-010 and BS-017. D-059. Needs BS-037. Do before the first pilot band.
-
-### BS-048 Identity policy fixes
-- Why: Small gaps in the identity form left by BS-010 touch consent and versioning.
-- Acceptance criteria:
-  - [ ] Given the rights sentence at upload, then it also names the D-044 exclusions (fans, crowds, minors, other people's artwork).
-  - [ ] Given a band rename, then the identity version changes like any other identity edit.
-  - [ ] Given the identity routes, then they have a rate limit.
-- Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
 
 ### BS-049 Small UI polish
 - Why: A set of rough edges found in review, none blocking.
