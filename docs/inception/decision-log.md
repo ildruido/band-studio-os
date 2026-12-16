@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-066 Review links: one message for any dead link, several links per gig (2026-12-16)
+- Status: Active
+- Decision: A review link lasts 30 days, the driver can make several per gig and turn each off at once. A bandmate whose link is unknown, expired or turned off sees the same 'this link does not work, ask the band for a new one' message, so a stranger learns nothing about whether a link ever existed (stricter than the spike's separate messages). Anyone holding a link can answer under a typed name; accepted for the pilot.
+- Why: Bearer links outside sign-in: least leakage, one message to translate; the cost is a slightly less specific message for bandmates.
+- Decided by: Claude (technical default, from BS-005 findings)
+
 ### D-065 Language switch lives on the device (BS-019) (2026-12-16)
 - Status: Active
 - Decision: The driver picks English or Italian with a switch at the top of every screen; the choice is saved on the device and, until chosen, follows the phone's language. Generated copy will take the same language when the pack generator (BS-012) exists.

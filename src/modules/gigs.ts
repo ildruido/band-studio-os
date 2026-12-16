@@ -2,6 +2,7 @@
 // its pack is generated. DOM calls only (no innerHTML); the server is the judge of what is valid.
 import { fieldMessage, listGigs, saveGig, type FieldError, type Gig } from "../gigs/api";
 import { t, type Key } from "../i18n";
+import { showReviewPanel } from "../reviews/panel";
 import "./gigs.css";
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -36,6 +37,8 @@ export async function mount(root: HTMLElement): Promise<void> {
       const edit = el("button", { type: "button" }, g.locked ? t("gig.locked") : t("gig.edit"));
       edit.disabled = g.locked;
       edit.onclick = () => showForm(g);
+      const share = el("button", { type: "button", className: "gig-share" }, t("rev.share"));
+      share.onclick = () => void showReviewPanel(section, g.id, g.venue, () => void showList());
       list.append(
         el(
           "li",
@@ -44,6 +47,8 @@ export async function mount(root: HTMLElement): Promise<void> {
           el("span", {}, ` · ${g.date} ${g.time}`),
           " ",
           edit,
+          " ",
+          share,
         ),
       );
     }

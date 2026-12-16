@@ -33,7 +33,7 @@ North Star: exported campaigns per month (D-021, changed by D-058). Supporting m
 
 ## Decisions
 
-Product decisions live in the [decision log](inception/decision-log.md). Ones that shape this plan: D-005, D-006, D-009, D-018, D-028, D-029 (free pilot), D-038 to D-040 (architecture), D-043 (data controller), D-044 to D-046 (rights and AI labelling), D-055 (inception closed), D-056 (stack), D-061 (veto reason optional on the review page).
+Product decisions live in the [decision log](inception/decision-log.md). Ones that shape this plan: D-005, D-006, D-009, D-018, D-028, D-029 (free pilot), D-038 to D-040 (architecture), D-043 (data controller), D-044 to D-046 (rights and AI labelling), D-055 (inception closed), D-056 (stack), D-061 (veto reason optional on the review page), D-066 (review links: one message for any dead link).
 
 ## Open points
 
@@ -41,7 +41,7 @@ Each has the default we proceed on:
 
 - Gate G1: the roadmap puts the "feels like us" blind test (E2) before the first slice. Fieldwork is parked (Ale), so spikes 1 and 6 produce the first evidence; start the slices when Ale says go.
 - Approvals never block (D-057, Ale): the driver can always export or publish, whatever bandmates answered. The North Star now counts exported campaigns, and approval is read through supporting metrics (D-058).
-- Review links are a security change outside the stack's sign-in: they need an entry here when built and a deep review before release.
+- Review links (BS-015, built) are a security change outside the stack's sign-in: a bandmate's page and `/api/reviews/open` need no account. The token is 32 random bytes, only its SHA-256 is stored, the link is valid 30 days and tied to one campaign, the token travels after the `#` and in a POST body (never in a URL the server logs), unknown, expired and revoked links answer the same 410 with no data, the route is rate-limited per address and the body capped at 2 KB. Needs a deep review before release.
 - Privacy notice, retention list and processor agreements are owed before the first pilot band (D-043).
 
 ## Change log
