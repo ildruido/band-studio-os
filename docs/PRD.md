@@ -29,7 +29,7 @@ Built on the studio `web` stack, phone-first, EU hosting, invite-only sign-in. T
 
 ## Success
 
-North Star: approved campaigns per month (D-021). Supporting metrics are activation, time to campaign, "feels like us", repeat use and paid conversion. **All targets stay open** by Ale's rule; the events in BS-018 make them readable. Guardrails: AI cost under 30% of price, total cash under 100 EUR a month until paying customers (D-017).
+North Star: exported campaigns per month (D-021, changed by D-058). Supporting metrics are activation, time to campaign, "feels like us", repeat use, paid conversion, reviewer response and override rate. **All targets stay open** by Ale's rule; the events in BS-018 make them readable. Guardrails: AI cost under 30% of price, total cash under 100 EUR a month until paying customers (D-017).
 
 ## Decisions
 
@@ -40,7 +40,7 @@ Product decisions live in the [decision log](inception/decision-log.md). Ones th
 Each has the default we proceed on:
 
 - Gate G1: the roadmap puts the "feels like us" blind test (E2) before the first slice. Fieldwork is parked (Ale), so spikes 1 and 6 produce the first evidence; start the slices when Ale says go.
-- Approvals never block (D-057, Ale): the driver can always export or publish, whatever bandmates answered. The North Star (D-021) counts campaigns "every required bandmate approved and the driver exported"; its definition needs a one-line revision for this, to confirm with Ale before BS-018 is built.
+- Approvals never block (D-057, Ale): the driver can always export or publish, whatever bandmates answered. The North Star now counts exported campaigns, and approval is read through supporting metrics (D-058).
 - Review links are a security change outside the stack's sign-in: they need an entry here when built and a deep review before release.
 - Privacy notice, retention list and processor agreements are owed before the first pilot band (D-043).
 
