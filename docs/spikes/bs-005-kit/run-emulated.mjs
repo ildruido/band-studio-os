@@ -105,7 +105,9 @@ out.push({
 out.push({
   check: "decisions recorded",
   count: store.decisions.length,
-  sample: store.decisions.slice(0, 3).map(({ h, ...d }) => d),
+  sample: store.decisions
+    .slice(0, 3)
+    .map((d) => ({ asset: d.asset, name: d.name, decision: d.decision, note: d.note })),
   storedByHashOnly: store.decisions.every((d) => /^[0-9a-f]{64}$/.test(d.h)),
 });
 const bad = await fetch(`${base}/api/r/${createLink()}/assets/a1`, {
