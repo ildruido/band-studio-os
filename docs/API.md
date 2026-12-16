@@ -69,6 +69,19 @@ The signed-in driver's band identity. Every route works on the caller's own band
 
 `version` goes up by one each time a save, an added image or a removed image changes the identity (name, genres, grit, never list or image set); a save that changes nothing keeps it. Every version keeps a snapshot (`band_identity_versions`), and `currentIdentity(pool, bandId)` in `server/src/modules/identity.ts` gives later modules the version and inputs to record with a generation.
 
+## Campaigns (`/api/campaigns`, server module `campaigns`)
+
+A gig is saved as a campaign of the caller's band (stage `pre-gig`; `post-gig` comes later). Same scoping as bands: another band's id answers `404`.
+
+| Route                        | Does                                                                                                 |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GET /api/campaigns`         | `{campaigns: [...]}`, newest gig date first.                                                         |
+| `POST /api/campaigns`        | Body `{venue, city, date (YYYY-MM-DD), time (HH:MM), ticketUrl, ticketPrice, supportActs[], message}`. `201` with the gig. |
+| `GET /api/campaigns/<id>`    | One gig.                                                                                             |
+| `PUT /api/campaigns/<id>`    | Same body as POST. `409 gig_locked` once `pack_started_at` is set (BS-013 sets it).                  |
+
+Required: venue, city, date, time, message, and a ticket link or a price. A bad form is `400 invalid_argument` with `error.fields: [{field, code}]` listing every problem at once (`code`: `missing`, `invalid`, `too_long`, `past`; `field` `ticket` means neither link nor price). Nothing is saved on a `400`. Each gig carries `locked`.
+
 ## AI (`Platform.sample`)
 
 Not part of the web pack: an app that uses AI adds the `ai-web` module (`.claude/packs/ai-web/STACK.md` has the `/api/ai` contract). Without it every `/api/ai/*` route answers like any unknown route.
