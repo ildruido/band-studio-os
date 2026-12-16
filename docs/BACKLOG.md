@@ -166,7 +166,7 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
   - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
 - Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
-- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057).
+- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057). From BS-020: call `markFile` (server/src/marking.ts) as the last step per file, build the signer once and run it in the worker, add `descriptionBlock`; release step: set `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (a self-made long-lived test certificate is fine, D-067).
 
 ### BS-019 Italian and English interface and copy
 - Why: Italy comes first, the UK next.

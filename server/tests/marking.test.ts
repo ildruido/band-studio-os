@@ -58,7 +58,7 @@ describe("AI content marking on export", () => {
     const flag = aiFlagFor("art", "provider-x", new Date("2026-12-16T10:00:00Z"));
     const out = await markFile(png(), "image/png", flag, signer);
     const c = await checkMarks(out, "image/png", "trainedAlgorithmicMedia");
-    expect(c).toMatchObject({ xmp: true, c2pa: true });
+    expect(c).toMatchObject({ xmp: true, c2pa: true, c2paState: "Valid" });
   });
 
   it("marks a composed poster (PNG and JPEG) as compositeWithTrainedAlgorithmicMedia", async () => {
@@ -69,7 +69,7 @@ describe("AI content marking on export", () => {
     ] as const) {
       const out = await markFile(file, mime, flag, signer);
       const c = await checkMarks(out, mime, "compositeWithTrainedAlgorithmicMedia");
-      expect(c, mime).toMatchObject({ xmp: true, c2pa: true });
+      expect(c, mime).toMatchObject({ xmp: true, c2pa: true, c2paState: "Valid" });
     }
   });
 
@@ -85,6 +85,17 @@ describe("AI content marking on export", () => {
     bad[bad.length - 40] = (bad[bad.length - 40] ?? 0) ^ 0xff; // inside the signed data
     const c = await checkMarks(bad, "image/png", "trainedAlgorithmicMedia");
     expect(c.c2paState === "Valid" || c.c2paState === "Trusted").toBe(false);
+  });
+
+  it("refuses a flag that contradicts itself", async () => {
+    const bad = { ...aiFlagFor("art", "p"), aiGenerated: false };
+    await expect(markFile(png(), "image/png", bad, signer)).rejects.toThrow(/inconsistent/);
+    expect(() => descriptionLine("a.png", bad)).toThrow(/inconsistent/);
+  });
+
+  it("puts the JPEG XMP segment after the JFIF header", async () => {
+    const out = await markFile(JPEG, "image/jpeg", aiFlagFor("art", "p"), signer);
+    expect(out.subarray(2, 4).toString("hex")).toBe("ffe0");
   });
 
   it("leaves a band photo with no AI step untouched", async () => {

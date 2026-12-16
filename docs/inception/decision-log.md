@@ -2,10 +2,10 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
-### D-067 Export fails closed without a signing certificate; PDFs carry the C2PA mark only (BS-020) (2026-12-16)
+### D-067 Signing certificate is configured, never baked in; PDFs carry the C2PA mark only (BS-020) (2026-12-16)
 - Status: Active
-- Decision: Marking code refuses to produce an export in production when no C2PA signing certificate is configured, so an unmarked AI export can never leave by accident. Outside production a throwaway test certificate is used (checkers show 'untrusted') until BS-042 delivers a real one. PDFs carry the signed C2PA mark only, because XMP in PDF was not proven in BS-007; PNG and JPEG carry both.
-- Why: EU labelling applies from launch (D-046); an unmarked export is worse than a blocked one.
+- Decision: The marking code signs with a certificate chain and key read from the environment (`C2PA_CERT_CHAIN_PEM`, `C2PA_PRIVATE_KEY_PEM`). Outside production it makes a throwaway test certificate (checkers show "untrusted"). In production the variables must be set; a self-made long-lived test certificate is enough until BS-042 delivers a real one, so BS-042 does not block exports. PDFs carry the signed C2PA mark only, because XMP in PDF was not proven in BS-007; PNG and JPEG carry both.
+- Why: The code must not create keys by itself in the container, which has no openssl, and a missing configuration should be a visible stop, not a silent unsigned file.
 - Decided by: Claude (technical, within D-062)
 
 ### D-066 AI caps are monthly euro limits in the database, fail closed (BS-018) (2026-12-16)

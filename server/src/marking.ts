@@ -50,6 +50,14 @@ export function aiFlagFor(
 
 const BOM = String.fromCharCode(0xfeff);
 
+/** One place decides "made with AI". A flag that disagrees with itself is a bug: refuse it, so AI
+ *  art can never leave unmarked or a photo be described as AI. */
+export function isMarked(flag: AssetAiFlag): boolean {
+  const marked = flag.aiSourceType !== "none";
+  if (marked !== flag.aiGenerated) throw new Error("inconsistent AI flag");
+  return marked;
+}
+
 function xmpPacket(sourceType: AiSourceType): string {
   return (
     `<?xpacket begin="${BOM}" id="W5M0MpCehiHzreSzNTczkc9d"?>` +
@@ -89,7 +97,10 @@ export function embedXmp(
   seg[0] = 0xff;
   seg[1] = 0xe1;
   seg.writeUInt16BE(body.length + 2, 2);
-  return Buffer.concat([file.subarray(0, 2), seg, body, file.subarray(2)]);
+  // JFIF requires its APP0 segment first, so the XMP segment goes right after it when present.
+  let at = 2;
+  if (file[2] === 0xff && file[3] === 0xe0) at = 4 + file.readUInt16BE(4);
+  return Buffer.concat([file.subarray(0, at), seg, body, file.subarray(at)]);
 }
 
 export type Signer = ReturnType<typeof LocalSigner.newSigner>;
@@ -107,7 +118,7 @@ export function loadSigner(env: NodeJS.ProcessEnv = process.env): Signer {
 }
 
 /** A throwaway chain for tests and local runs. Never used in production, never committed. */
-export function makeTestCertificate(): { chain: string; key: string } {
+export function makeTestCertificate(days = 30): { chain: string; key: string } {
   const dir = mkdtempSync(join(tmpdir(), "bso-c2pa-"));
   const run = (...a: string[]) => execFileSync("openssl", a, { cwd: dir, stdio: "pipe" });
   try {
@@ -120,7 +131,7 @@ export function makeTestCertificate(): { chain: string; key: string } {
       "ca.key",
       "-sha256",
       "-days",
-      "30",
+      String(days),
       "-subj",
       "/CN=Band Studio OS Test Root/O=Test",
       "-out",
@@ -159,7 +170,7 @@ export function makeTestCertificate(): { chain: string; key: string } {
       "ca.key",
       "-CAcreateserial",
       "-days",
-      "30",
+      String(days),
       "-sha256",
       "-extfile",
       "ext",
@@ -186,7 +197,7 @@ export async function markFile(
   flag: AssetAiFlag,
   signer: Signer,
 ): Promise<Buffer> {
-  if (!flag.aiGenerated || flag.aiSourceType === "none") return file;
+  if (!isMarked(flag)) return file;
   // XMP/IPTC first (images only: PDF XMP was not proven in BS-007, so a PDF carries C2PA only).
   const withXmp = mime === "application/pdf" ? file : embedXmp(file, mime, flag.aiSourceType);
   const builder = await Builder.withJsonAsync({
@@ -259,7 +270,7 @@ export function descriptionLine(
   flag: AssetAiFlag,
   lang: "en" | "it" = "en",
 ): string | null {
-  if (!flag.aiGenerated) return null;
+  if (!isMarked(flag)) return null;
   const date = (lang === "it" ? DATE_IT : DATE_EN).format(new Date(`${flag.madeOn}T00:00:00Z`));
   const how =
     lang === "it"
