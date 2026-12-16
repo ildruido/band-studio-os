@@ -57,6 +57,16 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] The gig can be edited before the pack is generated.
 - Notes: MVP capability 3. Typed fields, no venue database. Campaign has a stage (pre-gig now, post-gig later).
 
+### BS-010 Set up the band's identity (light Identity Studio)
+- Why: The driver describes the band once so everything generated sounds like the band.
+- Acceptance criteria:
+  - [ ] Given a new account, when the driver enters band name, genre tags, a Grit setting and a "never like this" list, then the identity is saved and can be edited later.
+  - [ ] Given up to five reference images, when the driver uploads them, then they are shrunk on the phone, stored, and a sixth is refused; a sentence at upload says "only images you have the right to use".
+  - [ ] Given an identity change, then the next generation records which identity version it used.
+  - [ ] Works at 360 px wide on a phone.
+- Notes: MVP capability 2 (mvp.md, D-006). Reference-image rules D-044. Depends on BS-003 (storage), BS-009 (sign-in and band). Tests H-01.
+- Spike findings: reference images go through the file module (D-059): the app signs only up to the size limit, then checks the real size after upload and deletes anything oversize. Direct phone upload is unproven (BS-037), so build the server-upload route first.
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -84,15 +94,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
 
 ## Backlog
-### BS-010 Set up the band's identity (light Identity Studio)
-- Why: The driver describes the band once so everything generated sounds like the band.
-- Acceptance criteria:
-  - [ ] Given a new account, when the driver enters band name, genre tags, a Grit setting and a "never like this" list, then the identity is saved and can be edited later.
-  - [ ] Given up to five reference images, when the driver uploads them, then they are shrunk on the phone, stored, and a sixth is refused; a sentence at upload says "only images you have the right to use".
-  - [ ] Given an identity change, then the next generation records which identity version it used.
-  - [ ] Works at 360 px wide on a phone.
-- Notes: MVP capability 2 (mvp.md, D-006). Reference-image rules D-044. Depends on BS-003 (storage), BS-009 (sign-in and band). Tests H-01.
-- Spike findings: reference images go through the file module (D-059): the app signs only up to the size limit, then checks the real size after upload and deletes anything oversize. Direct phone upload is unproven (BS-037), so build the server-upload route first.
 
 ### BS-012 Walking skeleton: generate and view one flyer
 - Why: Prove the whole path works once on a phone: identity and gig in, a flyer with real text out, stored, with its cost.
