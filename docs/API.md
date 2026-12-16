@@ -82,6 +82,19 @@ A gig is saved as a campaign of the caller's band (stage `pre-gig`; `post-gig` c
 
 Required: venue, city, date, time, message, and a ticket link or a price. A bad form is `400 invalid_argument` with `error.fields: [{field, code}]` listing every problem at once (`code`: `missing`, `invalid`, `too_long`, `past`; `field` `ticket` means neither link nor price). Nothing is saved on a `400`. Each gig carries `locked`.
 
+## Reviews (`/api/reviews`, server module `reviews`)
+
+Private review links (BS-015). One public route, the rest need sign-in and the caller's own band (another band's ids answer `404`).
+
+| Route | Does |
+| --- | --- |
+| `POST /api/reviews/open` | **No sign-in.** Body `{token}` (2 KB limit). `200 {band, gig:{venue,city,date,time}}`. An unknown, malformed, expired or revoked token is always `410 link_unavailable` with no data. 60 requests a minute per address, then `429`. `no-store` and `X-Robots-Tag: noindex`. |
+| `GET /api/reviews/campaigns/<id>` | `{links:[{id,createdAt,expiresAt,revokedAt,status}], decisions:[{reviewer,assetId,decision,reason,decidedAt}]}`. Never contains a token. |
+| `POST /api/reviews/campaigns/<id>/links` | Makes a link: `201` with the link and its `token` (shown this once; only the SHA-256 is stored). Valid 30 days. A gig can have several. |
+| `POST /api/reviews/links/<id>/revoke` | Turns it off at once. |
+
+The page address is `<site>/#/review/<token>` (the token after `#` is not sent in a page request). Answers (`review_decisions`) are written by BS-016.
+
 ## Events and AI allowance (`/api/events`, server module `events`)
 
 Events and AI cost entries are written by the server (no route writes them). Admin commands `metrics [YYYY-MM]`, `ai-caps` and `set-ai-cap` read and set them.
