@@ -19,6 +19,20 @@ test.describe("with sign-in", () => {
     expect(violations).toEqual([]);
   });
 
+  test("the driver switches to Italian, it sticks after a reload, and back to English", async ({
+    page,
+  }) => {
+    await signUp(page);
+    await page.getByRole("button", { name: "Italiano" }).click();
+    await expect(page.locator("#status")).toContainText("Pronto");
+    await expect(page.getByRole("button", { name: "Esci" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "it");
+    await page.reload();
+    await expect(page.locator("#status")).toContainText("Pronto");
+    await page.getByRole("button", { name: "English" }).click();
+    await expect(page.locator("#status")).toContainText("Ready");
+  });
+
   test("invite-only shows no way to make an account without an invite", async ({ page }) => {
     test.skip(SIGN_IN_MODE !== "invite", "open sign-up offers it");
     await page.goto("/");

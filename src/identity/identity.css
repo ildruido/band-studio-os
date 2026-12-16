@@ -1,0 +1,76 @@
+/* Band identity form: one column, works from 360 px wide. */
+.identity-card {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.identity-field {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+.identity-field input[type="text"],
+.identity-field textarea {
+  font: inherit;
+  padding: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+fieldset.identity-field {
+  border: 1px solid var(--muted);
+  padding: 0.75rem;
+  margin: 0;
+}
+.identity-help {
+  color: var(--muted);
+  margin: 0;
+}
+.identity-grit-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.identity-grit-row input {
+  flex: 1;
+  min-width: 0;
+}
+.identity-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.identity-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.identity-images li {
+  display: grid;
+  gap: 0.25rem;
+  width: 72px;
+  justify-items: start;
+}
+.identity-images img {
+  object-fit: cover;
+  border-radius: 4px;
+}
+.identity-credit {
+  font-size: 0.75rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.identity-message:empty {
+  display: none;
+}
+.identity-card button[type="submit"],
+.identity-card button[type="button"]:not(.link-button) {
+  font: inherit;
+  padding: 0.6rem 1rem;
+  min-height: 44px;
+}
+[hidden] {
+  display: none !important;
+}

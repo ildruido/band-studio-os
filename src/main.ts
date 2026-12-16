@@ -1,16 +1,19 @@
 import "./style.css";
-import { detectLang, setLang } from "./i18n";
+import { initialLang, loadLang, setLang, t } from "./i18n";
+import { langSwitch } from "./web/lang-switch";
 import { startPlatform } from "./platform";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-setLang(detectLang(navigator.languages));
+setLang(initialLang(loadLang(), navigator.languages));
+
+$("lang-switch").replaceWith(langSwitch());
 
 // Picks the platform for this build (the artifact runtime or the web server) and, on the web,
 // shows the sign-in screen first. Everything the app needs from its host goes through getPlatform().
 await startPlatform();
 $("version").textContent = `v${__APP_VERSION__}`;
-$("status").textContent = "Ready.";
+$("status").textContent = t("app.ready");
 
 // Feature modules the app added (`pack add <module>`, e.g. `ai`) each put a file in src/modules/
 // that exports mount(root); they are mounted here in name order. With none, this is the whole page.
