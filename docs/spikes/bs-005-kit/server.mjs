@@ -72,7 +72,7 @@ const app = document.getElementById('app');
 let name = localStorage.getItem('bs-name') || '';
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function main() {
-  const r = await api('');
+  const r = await api('?name=' + encodeURIComponent(name));
   if (r.status !== 200) { app.replaceChildren($('<p class="msg" id="blocked">' + esc(r.body.message) + '</p>')); return; }
   if (!name) return askName(r.body);
   show(r.body);
@@ -80,7 +80,7 @@ async function main() {
 function askName(data) {
   const el = $('<div><h1>' + esc(data.campaign) + '</h1><p>The band wants your OK. What is your first name?</p><input id="name" autocomplete="given-name" autocapitalize="words" enterkeyhint="go"><button class="ok" id="go" style="width:100%">Continue</button></div>');
   app.replaceChildren(el);
-  const go = () => { const v = el.querySelector('#name').value.trim().slice(0, 40); if (!v) return; name = v; localStorage.setItem('bs-name', v); show(data); };
+  const go = () => { const v = el.querySelector('#name').value.trim().slice(0, 40); if (!v) return; name = v; localStorage.setItem('bs-name', v); main(); };
   el.querySelector('#go').onclick = go; el.querySelector('input').addEventListener('keydown', e => e.key === 'Enter' && go());
 }
 function show(data) {
@@ -100,7 +100,13 @@ function show(data) {
   }
   app.replaceChildren(wrap);
 }
-const send = (id, decision, note) => api('/assets/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, decision, note }) });
+const rawSend = (id, decision, note) => api('/assets/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, decision, note }) });
+async function send(id, decision, note) {
+  let r;
+  try { r = await rawSend(id, decision, note); } catch { alert('No connection. Your answer was not sent: tap again.'); throw new Error('net'); }
+  if (r.status === 410) { app.replaceChildren($('<p class="msg" id="blocked">' + esc(r.body.message) + '</p>')); throw new Error('gone'); }
+  if (r.status !== 200) { alert('Something went wrong. Tap again.'); throw new Error('bad'); }
+}
 function vetoSheet(a, render) {
   const s = $('<div class="sheet" role="dialog"><b>What is wrong? (optional)</b><div class="chips" style="margin:10px 0"></div><textarea rows="2" placeholder="Or write a few words" maxlength="200"></textarea><div class="row"><button class="no" id="cancel">Back</button><button class="ok" id="sendno">Send No</button></div></div>');
   const ta = s.querySelector('textarea');
@@ -125,8 +131,11 @@ export function makeServer() {
       if (r.status !== "ok") return send(res, 410, { message: MSG[r.status] });
       const h = sha(m[1]);
       if (req.method === "GET" && !m[2]) {
+        const who = (u.searchParams.get("name") || "").trim().slice(0, 40);
         const mine = new Map(
-          store.decisions.filter((d) => d.h === h && d.name).map((d) => [d.asset, d]),
+          store.decisions
+            .filter((d) => d.h === h && who && d.name === who)
+            .map((d) => [d.asset, d]),
         );
         return send(res, 200, {
           campaign: r.link.campaign,

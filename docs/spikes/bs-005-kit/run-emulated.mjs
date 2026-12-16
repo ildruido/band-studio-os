@@ -50,7 +50,7 @@ for (const [label, dev] of Object.entries(profiles)) {
     loadMs: tLoad,
     flowMs: total,
     tapsForThreeAssets: taps,
-    minButtonPx: Math.min(...sizes),
+    minButtonPx: Math.min(...sizes) /* before the veto sheet opens */,
     horizontalScroll: hscroll,
     nameAskedAgain: await page.locator("#name").count(),
     decisionsRestored: restored,
@@ -65,6 +65,49 @@ out.push({
   pass: !raw.includes(t),
   hashPresent: raw.includes(crypto.createHash("sha256").update(t).digest("hex")),
 });
+// Two reviewers on one link: each sees only their own answers
+{
+  const tok = createLink();
+  const c1 = await browser.newContext(devices["iPhone 13"]);
+  const c2 = await browser.newContext(devices["Pixel 7"]);
+  const p1 = await c1.newPage();
+  const p2 = await c2.newPage();
+  await p1.goto(`${base}/r/${tok}`);
+  await p1.fill("#name", "Marco");
+  await p1.tap("#go");
+  await p1.locator("[data-act=approve]").first().tap();
+  await p1.waitForSelector(".done.ok");
+  await p2.goto(`${base}/r/${tok}`);
+  await p2.fill("#name", "Giulia");
+  await p2.tap("#go");
+  await p2.waitForSelector(".card");
+  out.push({
+    check: "second reviewer on same link starts clean",
+    buttonsShown: await p2.locator("[data-act=approve]").count(),
+    answersShown: await p2.locator(".done").count(),
+  });
+  await c1.close();
+  await c2.close();
+}
+// Link revoked mid-review shows the blocked message, not a false success
+{
+  const tok = createLink();
+  const c = await browser.newContext(devices["iPhone 13"]);
+  const p = await c.newPage();
+  await p.goto(`${base}/r/${tok}`);
+  await p.fill("#name", "Marco");
+  await p.tap("#go");
+  await p.waitForSelector(".card");
+  revoke(tok);
+  await p.locator("[data-act=approve]").first().tap();
+  await p.waitForSelector("#blocked");
+  out.push({
+    check: "revoked mid-review",
+    message: await p.locator("#blocked").innerText(),
+    falseSuccess: await p.locator(".done").count(),
+  });
+  await c.close();
+}
 // Expired / revoked / unknown
 const ctx = await browser.newContext(devices["iPhone 13"]);
 const page = await ctx.newPage();
@@ -110,6 +153,11 @@ out.push({
     .map((d) => ({ asset: d.asset, name: d.name, decision: d.decision, note: d.note })),
   storedByHashOnly: store.decisions.every((d) => /^[0-9a-f]{64}$/.test(d.h)),
 });
+const big = await fetch(`${base}/api/r/${createLink()}/assets/a1`, {
+  method: "POST",
+  body: "x".repeat(3000),
+});
+out.push({ check: "oversize body rejected", status: big.status });
 const bad = await fetch(`${base}/api/r/${createLink()}/assets/a1`, {
   method: "POST",
   body: '{"decision":"x"}',

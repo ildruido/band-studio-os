@@ -12,14 +12,16 @@ A zero-dependency demo server. A link is a random 32-byte token; only its SHA-25
 | --- | --- |
 | Name once, then approve each asset | Pass on all three sizes. Approving an asset is **1 tap**; a veto is **2 taps** (No, then a reason chip). A whole 3-asset review incl. name takes 5 taps. |
 | Speed | Page ready in 50 to 90 ms on localhost; a full 3-asset pass in about 0.4 s of machine time. Real mobile networks will add to this: not measured. |
-| Tap size | Smallest button 52 px high (guideline: 44 to 48). No sideways scroll at 320 px wide. |
+| Tap size | Smallest main button 52 px high; the four reason chips in the veto sheet are 44 px (guideline: 44 to 48). No sideways scroll at 320 px wide. |
 | Return visit | Name is not asked again; earlier answers show as done after a reload. |
 | Link stored as hash only | Pass: the raw token appears nowhere in the store; decisions are keyed by the hash. |
 | Expired link | Message "This link has expired. Ask the band for a new one." HTTP 410, no campaign name, no assets, no buttons. |
 | Revoked link | "The band turned this link off. Ask them for a new one." Same: no data. |
 | Unknown or mistyped link | "This link does not work. Check you copied all of it..." Same: no data. |
 | Browser headers | `no-store`, `Referrer-Policy: no-referrer`, `noindex`, strict content security policy: a forwarded link is not cached, indexed or leaked through referrers. |
-| Bad input | A malformed decision is refused (400); a body over 2 KB is refused (413). |
+| Several bandmates on one link | Pass: each reviewer sees only their own answers (a second person on the same link starts clean). The real data model needs one decision per reviewer per asset, newest wins. |
+| Link revoked while someone is reviewing | The next tap shows the "turned off" message; no false "You said OK". |
+| Bad input | A malformed decision is refused (400); a body over 2 KB is refused (413); both are tested. |
 
 ## What felt slow or unclear (judged on the emulated run and the screens; confirm on phones)
 
