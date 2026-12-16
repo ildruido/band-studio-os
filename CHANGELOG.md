@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Behind the scenes (BS-050): the words in the export's "made with AI" description now live in English and Italian files like the screens' words; the Italian sign-in test checks Italian text; sign-up in tests can no longer pick the same email twice; the API notes list the 413 and not-found answers.
 - The server now starts even on a machine where the signing library for "made with AI" marks cannot load; only exporting AI images needs it. A new `server/smoke/docker-smoke.sh` checks the production image (fonts, flyer, marked PNG) (BS-054).
 - Small polish (BS-049): a gig's ticket link is a tappable "Tickets" link; the past-date message says what to do; switching language keeps an unfinished gig form and the typed sign-in email (never the password); a second tab can set the language again; a failed photo removal says "couldn't remove" and refreshes the list when the photo was already gone; on the review page "Change my answer" keeps the saved answer unless a new one is sent (new "Keep my answer" link); amber warnings in the export screen are readable in dark mode.
 - The reference-image sentence now says plainly that fans, crowds, minors and other people's artwork are not allowed (English and Italian); renaming the band now counts as a new identity version; the identity screens have a request limit per band (BS-048).

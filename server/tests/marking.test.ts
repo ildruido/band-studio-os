@@ -134,3 +134,13 @@ describe("AI content marking on export", () => {
     );
   });
 });
+
+describe("export description words live in the i18n files (BS-050)", () => {
+  it("has the same keys and {holes} in English and Italian", async () => {
+    const { keysOf, tx } = await import("../src/i18n/index.js");
+    expect(keysOf("it").sort()).toEqual(keysOf("en").sort());
+    const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    for (const k of keysOf("en") as Parameters<typeof tx>[1][])
+      expect(holes(tx("it", k))).toEqual(holes(tx("en", k)));
+  });
+});

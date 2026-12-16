@@ -1,0 +1,6 @@
+{
+  "desc.line": "{file}: Made with AI ({how}), {date}",
+  "desc.how.art": "art: {provider}",
+  "desc.how.composed": "art: {provider}, composed by Band Studio OS",
+  "desc.driverNote": "If this shows a realistic person or event, say so when you post."
+}

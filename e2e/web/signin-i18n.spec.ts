@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { SIGN_IN_MODE } from "./helpers";
+import { SIGN_IN_MODE, newAccount } from "./helpers";
 
 test.describe("sign-in screen language and width", () => {
   test.skip(SIGN_IN_MODE === "none", "the server runs with no login");
-  for (const [locale, button] of [
-    ["it-IT", "Accedi"],
-    ["en-US", "Sign in"],
+  for (const [locale, button, wrong] of [
+    ["it-IT", "Accedi", "Email o password non corrette."],
+    ["en-US", "Sign in", "That email or password isn't right."],
   ] as const) {
     test(`${locale} at 360px: right language, no sideways scroll, wrong password explained`, async ({
       browser,
@@ -22,12 +22,11 @@ test.describe("sign-in screen language and width", () => {
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
-      await page.getByLabel(/email/i).fill("nobody@example.com");
+      await page.getByLabel(/email/i).fill(newAccount().email);
       await page.getByLabel(/password/i).fill("wrong password!!");
       await btn.click();
       await expect(page.getByRole("alert")).toBeVisible();
-      if (locale === "en-US") await expect(page.getByRole("alert")).toContainText("isn't right");
-      else await expect(page.getByRole("alert")).not.toContainText("isn't right");
+      await expect(page.getByRole("alert")).toContainText(wrong);
       await ctx.close();
     });
   }

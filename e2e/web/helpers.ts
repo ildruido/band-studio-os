@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 
@@ -28,11 +29,15 @@ export async function newInvite(): Promise<string> {
 }
 
 let counter = 0;
-/** A unique email and a valid password. */
+/**
+ * A unique email and a valid password. Playwright runs specs in several worker processes, each
+ * with its own counter, so the clock and a counter alone could give two workers the same email
+ * in the same millisecond (a taken email makes sign-up fail: the flaky sign-up of BS-050).
+ */
 export function newAccount() {
   counter += 1;
   return {
-    email: `player${Date.now()}${counter}@example.com`,
+    email: `player${Date.now()}${counter}${randomUUID().slice(0, 8)}@example.com`,
     password: "correct horse battery",
   };
 }
@@ -42,11 +47,12 @@ export async function signUp(page: Page) {
   const account = newAccount();
   if (SIGN_IN_MODE === "open") {
     await page.goto("/");
-    await page.getByRole("button", { name: "Create an account" }).click();
+    await page.locator("#auth-toggle").click();
   } else await page.goto(await newInvite());
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Password").fill(account.password);
-  await page.getByRole("button", { name: "Create my account" }).click();
+  // By field type, not by words, so it works in either language.
+  await page.locator("input[type=email]").fill(account.email);
+  await page.locator("input[type=password]").fill(account.password);
+  await page.locator("input[type=password]").press("Enter");
   await expect(page.locator("#session-bar")).toContainText(account.email);
   return account;
 }

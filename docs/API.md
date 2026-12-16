@@ -12,6 +12,9 @@ The page never calls these routes directly. It goes through the interfaces in `s
 - With `invite` or `open`, auth is a secure HttpOnly session cookie. Every route except `/api/health`, `/api/auth/*` and invite redemption needs it; without it: `401 {"error":{"code":"unauthenticated"}}`.
 - With `none` there is no `/api/auth/*` (it answers like any unknown route) and no cookie: every visitor reaches `shared/...` documents, and per-person paths are refused (`403 not_granted`).
 - Errors: `{"error":{"code":"<code>","message":"<text>"}}`. The codes are the ones the page already branches on (`DbError.code`, `SampleError.code`), so the existing messages keep working.
+- **Too large:** a body over a route's limit is `413` with code `invalid_argument` (most routes: "request too large") or `too_large` (reference-image upload: "that image is too large"). Limits: 64 KB for documents, 16 KB for saving an identity, 4 KB for bands, 1.5 MB for an identity image.
+- **`404 not_found`:** an id that does not exist, and an id that belongs to another band, answer the same, so a stranger cannot tell which ids are real (images, campaigns, reviews, exports).
+- **`429 rate_limited`:** too many requests (the per-person limiter also sends `Retry-After`, in seconds). Identity writes are limited to 60 a minute per band.
 - No prompt or answer text in server logs.
 
 ## Auth

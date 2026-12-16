@@ -21,22 +21,21 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
-### BS-049 Small UI polish
-- Why: A set of rough edges found in review, none blocking.
-- Acceptance criteria:
-  - [ ] Ticket link on a gig shows as a tappable link; the past-date error and long form labels read well (BS-011).
-  - [ ] Switching language keeps an unfinished gig form or sign-in fields; a second tab saves the choice (BS-019).
-  - [ ] A failed identity image removal shows the right message, and duplicates are counted after removal (BS-010).
-  - [ ] "Change my answer" on the review page takes effect without a new answer, and the name check matches the server (BS-016).
-  - [ ] Amber status text in the export screen has enough contrast in dark mode (BS-017).
-- Notes: Check each at 360 px in English and Italian.
-
 ### BS-040 Check which providers accept an idempotency key
 - Why: Without one, a hard crash can cost one duplicate AI call (about 0.04 EUR for an image, D-063).
 - Acceptance criteria:
   - [ ] Given the Claude API and each image provider in BS-001, then the report says whether each accepts an idempotency key, with a link to its own docs.
 - Notes: From BS-004. Claude API can be checked now; image providers with BS-001.
 - Status: Claude API part done: it does not accept an idempotency key, so the `job:step` ledger stays the only guard. Report: [docs/spikes/bs-040-idempotency-key.md](spikes/bs-040-idempotency-key.md). Image providers still open until BS-001 (image key).
+
+### BS-050 Test and docs tidy-up
+- Why: Review nits that keep the tests honest and the API notes complete.
+- Acceptance criteria:
+  - [ ] The Italian e2e asserts Italian text and uses its own email per locale (BS-009); `docs/API.md` documents 413 and `not_found`.
+  - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
+  - [ ] Export description strings move into the i18n files (BS-020).
+- Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
+- Status: built. Flaky sign-up found: the test helper's emails came from the clock plus a per-process counter, so two e2e workers could pick the same email in one millisecond; now unique. The server's description words are in `server/src/i18n/`; the export file's own labels (`TXT` in `server/src/export/bundle.ts`) are still in the code (follow-up).
 
 ## To test
 ### BS-005 Spike 5: review link on phones
@@ -175,6 +174,16 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given the identity routes, then they have a rate limit.
 - Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
 - Status: built (PR 93). Rights wording names the D-044 exclusions (EN, IT); a band rename makes a new identity version once an identity exists; identity writes limited to 60 a minute per band (reads are free).
+
+### BS-049 Small UI polish
+- Why: A set of rough edges found in review, none blocking.
+- Acceptance criteria:
+  - [ ] Ticket link on a gig shows as a tappable link; the past-date error and long form labels read well (BS-011).
+  - [ ] Switching language keeps an unfinished gig form or sign-in fields; a second tab saves the choice (BS-019).
+  - [ ] A failed identity image removal shows the right message, and duplicates are counted after removal (BS-010).
+  - [ ] "Change my answer" on the review page takes effect without a new answer, and the name check matches the server (BS-016).
+  - [ ] Amber status text in the export screen has enough contrast in dark mode (BS-017).
+- Notes: Check each at 360 px in English and Italian.
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
@@ -315,14 +324,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given a 20 MB export, then peak memory stays well below today's figure and the number is recorded.
   - [ ] Existing rows are moved without loss.
 - Notes: From BS-010 and BS-017. D-059. Needs BS-037. Do before the first pilot band.
-
-### BS-050 Test and docs tidy-up
-- Why: Review nits that keep the tests honest and the API notes complete.
-- Acceptance criteria:
-  - [ ] The Italian e2e asserts Italian text and uses its own email per locale (BS-009); `docs/API.md` documents 413 and `not_found`.
-  - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
-  - [ ] Export description strings move into the i18n files (BS-020).
-- Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
 
 ### BS-052 Check the real client address behind Render
 - Why: The review-link rate limit counts per address; behind Render's proxy it only works if `X-Forwarded-For` carries the real client.

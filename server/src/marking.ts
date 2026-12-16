@@ -8,6 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { LocalSigner } from "@contentauth/c2pa-node";
+import { tx } from "./i18n/index.js";
 
 // The native C2PA library loads on first use, so the server starts (and everything else works)
 // even where it cannot load; only marking and checking need it (BS-054).
@@ -258,7 +259,7 @@ export async function checkMarks(
 
 // ---- Export description (the text file in the bundle) ----
 
-export const DRIVER_NOTE = "If this shows a realistic person or event, say so when you post.";
+export const DRIVER_NOTE = tx("en", "desc.driverNote");
 
 const DATE_EN = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -281,15 +282,14 @@ export function descriptionLine(
 ): string | null {
   if (!isMarked(flag)) return null;
   const date = (lang === "it" ? DATE_IT : DATE_EN).format(new Date(`${flag.madeOn}T00:00:00Z`));
-  const how =
-    lang === "it"
-      ? flag.aiSourceType === "compositeWithTrainedAlgorithmicMedia"
-        ? `arte: ${flag.provider}, composto da Band Studio OS`
-        : `arte: ${flag.provider}`
-      : flag.aiSourceType === "compositeWithTrainedAlgorithmicMedia"
-        ? `art: ${flag.provider}, composed by Band Studio OS`
-        : `art: ${flag.provider}`;
-  return `${fileName}: ${lang === "it" ? "Creato con l'IA" : "Made with AI"} (${how}), ${date}`;
+  const how = tx(
+    lang,
+    flag.aiSourceType === "compositeWithTrainedAlgorithmicMedia"
+      ? "desc.how.composed"
+      : "desc.how.art",
+    { provider: flag.provider },
+  );
+  return tx(lang, "desc.line", { file: fileName, how, date });
 }
 
 /** The full block for the bundle's description file. */
@@ -301,9 +301,5 @@ export function descriptionBlock(
     .map((a) => descriptionLine(a.fileName, a.flag, lang))
     .filter((l): l is string => l !== null);
   if (lines.length === 0) return "";
-  const note =
-    lang === "it"
-      ? "Se mostra una persona o un evento realistici, dichiaralo quando pubblichi."
-      : DRIVER_NOTE;
-  return [...lines, "", note].join("\n");
+  return [...lines, "", tx(lang, "desc.driverNote")].join("\n");
 }
