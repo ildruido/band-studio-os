@@ -153,7 +153,8 @@
 - Acceptance criteria:
   - [ ] Given the main steps (campaign started, asset generated, approved, vetoed, regenerated, exported), then each writes an event with no images, audio or file contents.
   - [ ] Given any AI call, then a cost entry is written; per-band and global caps live in the database and block calls once reached, and the driver sees why.
-  - [ ] Ale can read approved campaigns per month and AI cost per campaign.
+  - [ ] Ale can read exported campaigns per month (the North Star, D-058) and AI cost per exported campaign.
+  - [ ] Ale can read the supporting metrics that depend on approval: reviewer response (share of review links fully answered before export), override rate (exports done with a vetoed or unreviewed asset) and the share of assets kept without regenerating.
 - Notes: Roadmap slice X5, MVP capability 8; success-metrics.md. The cap and logging must exist before the first pilot band.
 
 ### BS-019 Italian and English interface and copy
