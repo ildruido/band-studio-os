@@ -29,6 +29,13 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given the identity routes, then they have a rate limit.
 - Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
 
+### BS-040 Check which providers accept an idempotency key
+- Why: Without one, a hard crash can cost one duplicate AI call (about 0.04 EUR for an image, D-063).
+- Acceptance criteria:
+  - [ ] Given the Claude API and each image provider in BS-001, then the report says whether each accepts an idempotency key, with a link to its own docs.
+- Notes: From BS-004. Claude API can be checked now; image providers with BS-001.
+- Status: Claude API part done: it does not accept an idempotency key, so the `job:step` ledger stays the only guard. Report: [docs/spikes/bs-040-idempotency-key.md](spikes/bs-040-idempotency-key.md). Image providers still open until BS-001 (image key).
+
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -245,12 +252,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Acceptance criteria:
   - [ ] Given a deploy while a job runs, when the stop signal arrives, then the worker stops claiming and lets in-flight steps finish for a few seconds, and any job left over is retried without a second charge.
 - Notes: From BS-004. Built with the job queue in BS-009 or BS-012.
-
-### BS-040 Check which providers accept an idempotency key
-- Why: Without one, a hard crash can cost one duplicate AI call (about 0.04 EUR for an image, D-063).
-- Acceptance criteria:
-  - [ ] Given the Claude API and each image provider in BS-001, then the report says whether each accepts an idempotency key, with a link to its own docs.
-- Notes: From BS-004. Claude API can be checked now; image providers with BS-001.
 
 ### BS-041 Re-run the load test with real rendering and a real provider
 - Why: BS-004 used a fake provider and queue-only memory; real rendering uses CPU and memory in the same process.
