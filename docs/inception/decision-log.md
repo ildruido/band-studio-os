@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-068 Signing certificate is configured, never baked in; PDFs carry the C2PA mark only (BS-020) (2026-12-16)
+- Status: Active
+- Decision: The marking code signs with a certificate chain and key read from the environment (`C2PA_CERT_CHAIN_PEM`, `C2PA_PRIVATE_KEY_PEM`). Outside production it makes a throwaway test certificate (checkers show "untrusted"). In production the variables must be set; a self-made long-lived test certificate is enough until BS-042 delivers a real one, so BS-042 does not block exports. PDFs carry the signed C2PA mark only, because XMP in PDF was not proven in BS-007; PNG and JPEG carry both.
+- Why: The code must not create keys by itself in the container, which has no openssl, and a missing configuration should be a visible stop, not a silent unsigned file.
+- Decided by: Claude (technical, within D-062)
+
 ### D-067 Review links: one message for any dead link, several links per gig (2026-12-16)
 - Status: Active
 - Decision: A review link lasts 30 days, the driver can make several per gig and turn each off at once. A bandmate whose link is unknown, expired or turned off sees the same 'this link does not work, ask the band for a new one' message, so a stranger learns nothing about whether a link ever existed (stricter than the spike's separate messages). Anyone holding a link can answer under a typed name; accepted for the pilot.
