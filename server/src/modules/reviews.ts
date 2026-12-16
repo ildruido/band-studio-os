@@ -61,7 +61,9 @@ const factory: ModuleFactory = ({ pool, env }) => ({
            FROM review_links l
            JOIN campaigns c ON c.id = l.campaign_id
            JOIN bands b ON b.id = c.band_id
-          WHERE l.token_hash = $1 AND l.revoked_at IS NULL AND l.expires_at > now()`,
+           JOIN users u ON u.id = b.owner_id
+          WHERE l.token_hash = $1 AND l.revoked_at IS NULL AND l.expires_at > now()
+            AND u.disabled_at IS NULL`,
         [hashToken(token)],
       );
       const g = r.rows[0] as

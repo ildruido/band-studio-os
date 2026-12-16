@@ -26,7 +26,12 @@ export async function mountReviewPage(token: string): Promise<void> {
     say("p", t(key[r.reason]!), "review-gone");
     return;
   }
-  say("p", t("rev.page.from").replace("{band}", r.band), "lede");
+  if (r.band)
+    say(
+      "p",
+      t("rev.page.from").replace("{band}", () => r.band),
+      "lede",
+    );
   say("h1", `${r.gig.venue}, ${r.gig.city}`);
   say("p", `${r.gig.date} ${r.gig.time}`);
   say("p", t("rev.page.soon"), "review-soon");

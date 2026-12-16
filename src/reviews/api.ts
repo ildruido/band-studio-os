@@ -69,7 +69,7 @@ export async function openReview(token: string, f: Fetch = fetch): Promise<OpenR
   try {
     const r = await json(f, "POST", "/api/reviews/open", { token });
     if (r.ok) return { ok: true, ...(await r.json()) };
-    return { ok: false, reason: r.status === 429 ? "busy" : "gone" };
+    return { ok: false, reason: r.status === 410 ? "gone" : r.status === 429 ? "busy" : "offline" };
   } catch {
     return { ok: false, reason: "offline" };
   }

@@ -13,6 +13,10 @@ $("lang-switch").replaceWith(langSwitch());
 // Picks the platform for this build (the artifact runtime or the web server) and, on the web,
 // shows the sign-in screen first. Everything the app needs from its host goes through getPlatform().
 // A bandmate's review link (`#/review/<token>`) opens with no sign-in and no driver screens.
+// Pasting a review link into a tab that already has the app open changes only the hash: reload.
+addEventListener("hashchange", () => {
+  if (reviewFromHash(location.hash)) location.reload();
+});
 const reviewToken = reviewFromHash(location.hash);
 if (reviewToken) {
   const { mountReviewPage } = await import("./reviews/page");

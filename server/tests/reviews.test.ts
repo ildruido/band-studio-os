@@ -185,6 +185,15 @@ describe.skipIf(!url)("reviews api", () => {
     expect(big.status).toBe(413);
   });
 
+  it("stops opening when the owner's account is disabled", async () => {
+    const a = await join("i@example.com");
+    const cid = await gigFor(a);
+    const l = await mint(cid, a);
+    expect((await open(l.token, "4.4.4.1")).status).toBe(200);
+    await pool.query("UPDATE users SET disabled_at = now() WHERE email = 'i@example.com'");
+    expect((await open(l.token, "4.4.4.2")).status).toBe(410);
+  });
+
   it("goes with the campaign", async () => {
     const a = await join("h@example.com");
     const cid = await gigFor(a);

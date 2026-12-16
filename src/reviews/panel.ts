@@ -23,15 +23,21 @@ function el<K extends keyof HTMLElementTagNameMap>(
 const when = (iso: string) => new Date(iso).toLocaleString();
 
 export function answerLine(d: ReviewDecision): string {
-  return t(d.decision === "approve" ? "rev.approved" : "rev.vetoed")
-    .replace("{name}", d.reviewer)
-    .replace("{asset}", d.assetId)
-    .replace("{when}", when(d.decidedAt));
+  const vals: Record<string, string> = {
+    name: d.reviewer,
+    asset: d.assetId,
+    when: when(d.decidedAt),
+  };
+  // One pass, so a name containing "{asset}" or "$&" is shown as typed.
+  return t(d.decision === "approve" ? "rev.approved" : "rev.vetoed").replace(
+    /\{(name|asset|when)\}/g,
+    (_, k: string) => vals[k]!,
+  );
 }
 
 const statusText = (l: ReviewLink) =>
   l.status === "active"
-    ? t("rev.active").replace("{date}", new Date(l.expiresAt).toLocaleDateString())
+    ? t("rev.active").replace("{date}", () => new Date(l.expiresAt).toLocaleDateString())
     : t(l.status === "expired" ? "rev.expired" : "rev.revoked");
 
 /** Fills `section` with the review panel for one gig; `back` returns to the gig list. */
