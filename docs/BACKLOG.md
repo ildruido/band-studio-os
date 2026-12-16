@@ -8,6 +8,13 @@
 ## In progress
 
 ## To test
+### BS-005 Spike 5: review link on phones
+- Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
+- Acceptance criteria:
+  - [ ] Given a review link stored only as a hash, when a bandmate opens it on an iPhone and an Android phone, then they give a first name once and approve or veto each asset in one tap.
+  - [ ] Given an expired or revoked link, when it is opened, then the bandmate sees a clear message and no data.
+  - [ ] The report lists what felt slow or unclear.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 5. Tests H-05. The routes sit outside the stack's sign-in: a security change, so record it in the PRD Decisions and have the deep reviewer look at it before release.
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
@@ -41,14 +48,6 @@
   - [ ] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
   - [ ] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 4. Covers how jobs are claimed without double work (lease and retry).
-
-### BS-005 Spike 5: review link on phones
-- Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
-- Acceptance criteria:
-  - [ ] Given a review link stored only as a hash, when a bandmate opens it on an iPhone and an Android phone, then they give a first name once and approve or veto each asset in one tap.
-  - [ ] Given an expired or revoked link, when it is opened, then the bandmate sees a clear message and no data.
-  - [ ] The report lists what felt slow or unclear.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 5. Tests H-05. The routes sit outside the stack's sign-in: a security change, so record it in the PRD Decisions and have the deep reviewer look at it before release.
 
 ### BS-006 Spike 6: brief-to-prompt
 - Why: Check that the band's identity (grit, "never like this", references as a description) changes the output in a way a bandmate can see.

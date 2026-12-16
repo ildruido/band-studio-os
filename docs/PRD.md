@@ -33,7 +33,7 @@ North Star: exported campaigns per month (D-021, changed by D-058). Supporting m
 
 ## Decisions
 
-Product decisions live in the [decision log](inception/decision-log.md). Ones that shape this plan: D-005, D-006, D-009, D-018, D-028, D-029 (free pilot), D-038 to D-040 (architecture), D-043 (data controller), D-044 to D-046 (rights and AI labelling), D-055 (inception closed), D-056 (stack).
+Product decisions live in the [decision log](inception/decision-log.md). Ones that shape this plan: D-005, D-006, D-009, D-018, D-028, D-029 (free pilot), D-038 to D-040 (architecture), D-043 (data controller), D-044 to D-046 (rights and AI labelling), D-055 (inception closed), D-056 (stack), D-060 (veto reason optional on the review page).
 
 ## Open points
 

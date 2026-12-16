@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-060 Review link: the veto reason is optional (2026-12-16)
+- Status: Active
+- Decision: On the review page a veto asks for a short reason but does not require one: four one-tap reasons or a few typed words, or just send. Expired, revoked and unknown links each show a clear message and no data.
+- Why: BS-005: keeps a veto to two taps; approvals never block anyway (D-057), and a required note on a phone adds friction that lowers reviewer response (H-05).
+- Decided by: Claude, spike BS-005 (small product call; Ale can reverse)
+
 ### D-059 Files: R2 EU with short signed links; size limit enforced by our server (2026-12-16)
 - Status: Active
 - Decision: Plan on Cloudflare R2 (EU jurisdiction) with 5-minute signed links. The server only signs sizes within the limit and checks the real size after upload, because R2 has no documented upload size rule. Falls back to uploading through our server if phones fail the live test (BS-003 still owes that test).
