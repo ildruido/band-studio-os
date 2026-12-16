@@ -1,14 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { SIGN_IN_MODE, newAccount, newInvite } from "./helpers";
-import type { Page } from "@playwright/test";
-async function signUp(page: Page) {
-  const a = newAccount();
-  await page.goto(await newInvite());
-  await page.locator("input[type=email]").fill(a.email);
-  await page.locator("input[type=password]").fill(a.password);
-  await page.locator("input[type=password]").press("Enter");
-  await expect(page.locator("#session-bar")).toContainText(a.email);
-}
+import { SIGN_IN_MODE, signUp } from "./helpers";
 
 test.describe("gigs exploratory (BS-011)", () => {
   test.skip(SIGN_IN_MODE === "none", "gigs belong to a signed-in band");
