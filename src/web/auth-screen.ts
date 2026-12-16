@@ -11,6 +11,7 @@ import {
   openSignup,
   signup,
 } from "./auth";
+import { t } from "../i18n";
 import { inviteFromHash } from "./route";
 import "./auth.css";
 
@@ -61,14 +62,14 @@ export async function requireSignIn(mode: "invite" | "open" = "invite"): Promise
   const show = () => {
     password.minLength = creating ? 10 : 1;
     password.autocomplete = creating ? "new-password" : "current-password";
-    submit.textContent = creating ? "Create my account" : "Sign in";
-    title.textContent = creating ? "Welcome to Band Studio Os" : "Sign in to Band Studio Os";
+    submit.textContent = creating ? t("auth.createAccount") : t("auth.signIn");
+    title.textContent = creating ? t("auth.titleCreate") : t("auth.titleSignIn");
     lede.textContent = creating
-      ? "Choose the email and password you will use to sign in. Your password needs at least 10 characters."
+      ? t("auth.ledeCreate")
       : open
-        ? "Use the email and password you chose when you joined, or create an account."
-        : "Band Studio Os is invite only. Use the email and password you chose when you joined.";
-    toggle.textContent = creating ? "I already have an account" : "Create an account";
+        ? t("auth.ledeOpen")
+        : t("auth.ledeInvite");
+    toggle.textContent = creating ? t("auth.haveAccount") : t("auth.createLink");
     message.textContent = "";
   };
   toggle.addEventListener("click", () => {
@@ -82,8 +83,8 @@ export async function requireSignIn(mode: "invite" | "open" = "invite"): Promise
     { className: "auth-card" },
     title,
     lede,
-    field("Email", email),
-    field("Password", password),
+    field(t("auth.email"), email),
+    field(t("auth.password"), password),
     message,
     submit,
     ...(open ? [el("p", {}, toggle)] : []),
@@ -135,12 +136,12 @@ function passwordForm(onDone: () => void): HTMLFormElement {
     autocomplete: "new-password",
   });
   const message = el("p", { className: "auth-message", role: "alert" });
-  const save = el("button", { type: "submit" }, "Save new password");
+  const save = el("button", { type: "submit" }, t("auth.savePassword"));
   const form = el(
     "form",
     { className: "auth-card password-form", id: "password-form" },
-    field("Current password", current),
-    field("New password (10 or more characters)", next),
+    field(t("auth.currentPassword"), current),
+    field(t("auth.newPassword"), next),
     message,
     save,
   );
@@ -165,7 +166,7 @@ export function mountSessionBar(session: Session, anchor: HTMLElement): void {
   const out = el(
     "button",
     { type: "button", className: "link-button", id: "sign-out" },
-    "Sign out",
+    t("auth.signOut"),
   );
   out.addEventListener("click", async () => {
     out.disabled = true;
@@ -175,12 +176,12 @@ export function mountSessionBar(session: Session, anchor: HTMLElement): void {
   const change = el(
     "button",
     { type: "button", className: "link-button", id: "change-password" },
-    "Change password",
+    t("auth.changePassword"),
   );
   const status = el("span", { className: "auth-status", role: "status" });
   const form = passwordForm(() => {
     form.hidden = true;
-    status.textContent = " Password changed. Your other devices were signed out.";
+    status.textContent = t("auth.passwordChanged");
   });
   form.hidden = true;
   change.addEventListener("click", () => {

@@ -1,4 +1,5 @@
 // Sign-in calls for the web app (docs/API.md "Auth"). DOM-free so the messages are unit-tested.
+import { t } from "../i18n";
 
 export interface Session {
   userId: string;
@@ -36,19 +37,18 @@ const post = (f: Fetch, url: string, body?: unknown) =>
 
 /** Player-facing text for a failed sign-in or sign-up (`open`: sign-up needs no invite). */
 export function authMessage(kind: "login" | "signup", status: number, open = false): string {
-  if (status === 429 && kind === "signup" && open)
-    return "Too many new accounts from here. Try again in an hour.";
-  if (status === 429) return "Too many attempts. Wait 15 minutes, then try again.";
-  if (status === 401) return "That email or password isn't right.";
-  if (status === 403 && kind === "login") return "This account is disabled. Ask the app's owner.";
+  if (status === 429 && kind === "signup" && open) return t("auth.err.tooManyAccounts");
+  if (status === 429) return t("auth.err.tooManyAttempts");
+  if (status === 401) return t("auth.err.wrongLogin");
+  if (status === 403 && kind === "login") return t("auth.err.disabled");
   if (status === 400 && kind === "signup" && open) {
-    return "That didn't work. The email may already have an account, or the email or password isn't valid (passwords need 10 to 200 characters).";
+    return t("auth.err.signupOpen");
   }
   if (status === 400 && kind === "signup") {
-    return "That didn't work. The invite may be used or expired, or the email or password isn't valid (passwords need 10 to 200 characters). Ask for a new invite if it keeps failing.";
+    return t("auth.err.signupInvite");
   }
-  if (status === 400) return "Enter your email and your password.";
-  return "Couldn't sign in right now. Reload the page and try again.";
+  if (status === 400) return t("auth.err.enterBoth");
+  return t("auth.err.generic");
 }
 
 function toSession(v: unknown): Session | null {
@@ -83,7 +83,7 @@ async function submit(
   } catch {
     return {
       ok: false,
-      message: "Couldn't reach the server. Check your connection and try again.",
+      message: t("auth.err.offline"),
     };
   }
 }
@@ -104,11 +104,11 @@ export async function logout(f: Fetch = fetch): Promise<void> {
 
 /** Player-facing text for a failed password change. */
 export function changePasswordMessage(status: number): string {
-  if (status === 403) return "Your current password isn't right.";
-  if (status === 429) return "Too many attempts. Wait 15 minutes, then try again.";
-  if (status === 400) return "Enter your current password and a new one of 10 to 200 characters.";
-  if (status === 401) return "You've been signed out. Reload the page and sign in again.";
-  return "Couldn't change the password right now. Try again in a moment.";
+  if (status === 403) return t("auth.err.wrongCurrent");
+  if (status === 429) return t("auth.err.tooManyAttempts");
+  if (status === 400) return t("auth.err.enterPasswords");
+  if (status === 401) return t("auth.err.signedOut");
+  return t("auth.err.changeFailed");
 }
 
 /** Changes the password; this device stays signed in, every other device is signed out. */
@@ -123,7 +123,7 @@ export async function changePassword(
   } catch {
     return {
       ok: false,
-      message: "Couldn't reach the server. Check your connection and try again.",
+      message: t("auth.err.offline"),
     };
   }
 }
