@@ -75,6 +75,16 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: MVP capability 2 (mvp.md, D-006). Reference-image rules D-044. Depends on BS-003 (storage), BS-009 (sign-in and band). Tests H-01.
 - Spike findings: reference images go through the file module (D-059): the app signs only up to the size limit, then checks the real size after upload and deletes anything oversize. Direct phone upload is unproven (BS-037), so build the server-upload route first.
 
+### BS-015 Share the pack for approval by private link
+- Why: Bandmates give their view without an account, and the driver stays in control of who has the link.
+- Acceptance criteria:
+  - [ ] Given a campaign, when the driver creates a review link, then it is long, random, stored only as a hash, valid 30 days and tied to that campaign only.
+  - [ ] Given a link, when the driver revokes it, then it stops working at once.
+  - [ ] The driver can see who approved or vetoed and when.
+- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Approvals never block (D-057): the driver can always export or publish.
+- Spike findings: link design proven in BS-005: random 32-byte token, only its SHA-256 stored; unknown, expired and revoked all answer 410 with no data; no-store, no-referrer and noindex headers; rate-limit these routes; body limit 2 KB. Approvals never block (D-057).
+- Status: built. Driver side (create, copy, several per gig, turn off, list of answers) and the bandmate landing page (shows the gig, or one message for a dead link). The bandmate's own name and OK/No buttons are BS-016; the `review_decisions` table already exists for it. Real-phone check owed (BS-036). Needs the deep review before release.
+
 ### BS-018 Log events and AI cost, with caps
 - Why: The success metrics must be readable and AI spend must never run away.
 - Acceptance criteria:
@@ -139,15 +149,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an edit to the text, then the asset is re-composed without a new AI call and shows the new text.
 - Notes: MVP capability 5. Every version records the prompt, the provider, the cost, the files and who created it.
 - Spike findings: text edits re-run the same template with no AI call (about 0.5 s per render). Regenerate is blocked until an image key exists; pick and text edit can be built first on fixture art.
-
-### BS-015 Share the pack for approval by private link
-- Why: Bandmates give their view without an account, and the driver stays in control of who has the link.
-- Acceptance criteria:
-  - [ ] Given a campaign, when the driver creates a review link, then it is long, random, stored only as a hash, valid 30 days and tied to that campaign only.
-  - [ ] Given a link, when the driver revokes it, then it stops working at once.
-  - [ ] The driver can see who approved or vetoed and when.
-- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Approvals never block (D-057): the driver can always export or publish.
-- Spike findings: link design proven in BS-005: random 32-byte token, only its SHA-256 stored; unknown, expired and revoked all answer 410 with no data; no-store, no-referrer and noindex headers; rate-limit these routes; body limit 2 KB. Approvals never block (D-057).
 
 ### BS-016 Bandmate approves or vetoes each asset
 - Why: Approval is one tap on a phone, and a veto leads to a quick fix.

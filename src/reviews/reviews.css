@@ -1,0 +1,28 @@
+#review-page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.review-gone {
+  font-size: 1.125rem;
+}
+.rev-link {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.5rem 0;
+  padding: 0.6rem;
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--muted);
+  border-radius: 0.375rem;
+}
+#gigs .rev-links {
+  padding: 0;
+  list-style: none;
+}
+#gigs .rev-links li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--muted);
+}

@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-067 Review links: one message for any dead link, several links per gig (2026-12-16)
+- Status: Active
+- Decision: A review link lasts 30 days, the driver can make several per gig and turn each off at once. A bandmate whose link is unknown, expired or turned off sees the same 'this link does not work, ask the band for a new one' message, so a stranger learns nothing about whether a link ever existed (stricter than the spike's separate messages). Anyone holding a link can answer under a typed name; accepted for the pilot.
+- Why: Bearer links outside sign-in: least leakage, one message to translate; the cost is a slightly less specific message for bandmates.
+- Decided by: Claude (technical default, from BS-005 findings)
+
 ### D-066 AI caps are monthly euro limits in the database, fail closed (BS-018) (2026-12-16)
 - Status: Active
 - Decision: Each band has a monthly AI allowance (default EUR 5) and there is a global monthly cap (default EUR 30), both in Postgres and changeable with the set-ai-cap admin command. A call is reserved at its estimate before it runs and is blocked when either cap would be passed; a missing cap blocks. The driver sees which limit stopped them. Events keep only ids and counts, never media.
