@@ -93,7 +93,9 @@ async function load(label, { concurrency, ratePerSec = Infinity, latencyMs = 200
     try {
       await fetch(`http://localhost:${healthPort}/`);
       lat.push(performance.now() - t);
-    } catch {}
+    } catch {
+      // a probe that fails is simply not counted
+    }
   }, 100);
   await waitFor(
     async () =>
@@ -104,9 +106,6 @@ async function load(label, { concurrency, ratePerSec = Infinity, latencyMs = 200
   const wall = (Date.now() - t0) / 1000;
   const rows = await q(
     `select state, count(*)::int n, round(avg(extract(epoch from finished_at - created_at))::numeric,1) avg_s, round(max(extract(epoch from finished_at - created_at))::numeric,1) max_s, sum(rate_limited)::int rl, max(attempts)::int max_attempts from jobs group by state`,
-  );
-  const first = await q(
-    `select round(min(extract(epoch from done_at - started_at))::numeric,1) s from ai_calls where key like '%:0'`,
   );
   const st = prov.stats();
   out[label] = {
