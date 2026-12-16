@@ -1,9 +1,25 @@
 # Backlog
 
 ## Roadmap
-- **Now:** BS-001, BS-002, BS-003, BS-004, BS-005, BS-006, BS-007, BS-008, BS-009, BS-010, BS-011, BS-012, BS-013, BS-014, BS-015, BS-016, BS-017, BS-018, BS-019, BS-020
-- **Next:** BS-021, BS-022, BS-023, BS-024
+- **Now:** BS-001, BS-003, BS-005, BS-006, BS-008, BS-009, BS-010, BS-011, BS-012, BS-013, BS-014, BS-015, BS-016, BS-017, BS-018, BS-019, BS-020, BS-035, BS-038, BS-039, BS-040
+- **Next:** BS-021, BS-022, BS-023, BS-024, BS-033, BS-034, BS-036, BS-037, BS-041, BS-042, BS-043, BS-044, BS-045, BS-046
 - **Later:** BS-025, BS-026, BS-027, BS-028, BS-029, BS-030, BS-031, BS-032
+
+## Ready now without an image key (build order)
+Slices that can be built and tested on fixture art, in this order. BS-001 and BS-006 wait for an image key; BS-003 and BS-005 wait for Admin phone tests and do not block (server-upload fallback).
+1. BS-009 Sign in and own one band (also creates the jobs table, D-063)
+2. BS-011 Enter a gig
+3. BS-010 Identity (reference images use server upload first)
+4. BS-019 Italian and English interface and copy
+5. BS-018 Events, cost entries and caps
+6. BS-035 Shared flyer template (fixture art)
+7. BS-015 Review link
+8. BS-016 Bandmate approves or vetoes
+9. BS-020 Mark generated images (test certificate)
+10. BS-017 Export folder with approval status
+Also ready, any time: BS-008 (harness ideas), BS-039 (clean worker stop), BS-040 (idempotency key check, Claude API part).
+
+Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-041, BS-046.
 
 ## In progress
 ### BS-006 Spike 6: brief-to-prompt
@@ -12,32 +28,17 @@
   - [ ] Given two different band identities, when the same gig is generated for each, then the outputs are clearly different and a person can tell which fits which band.
   - [ ] Given the Grit slider at both ends, when the same band is generated, then the difference is visible.
   - [ ] The report says which identity inputs matter and which do nothing.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider. Shares its output with the blind test (E2).
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
+- Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
 ## To test
-### BS-002 Spike 2: flyer compose test
-- Why: Show we can produce a good phone flyer, a 9:16 story and A4 and A3 print files with real Italian text on a small server.
-- Acceptance criteria:
-  - [ ] Given art, a band name with Italian accents and gig details, when the compose test runs, then a feed flyer, a 9:16 story and A4 and A3 PDFs come out with the text as sharp, correct text.
-  - [ ] The report gives peak memory and seconds per render on a small instance, names the print route, and states the lowest art resolution that looks acceptable at A3.
-  - [ ] Rendering runs off the request path (worker thread) and a request is not blocked while it renders.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 2. Satori and resvg for images, a PDF library for print (try two).
-
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
 - Acceptance criteria:
   - [ ] Given a review link stored only as a hash, when a bandmate opens it on an iPhone and an Android phone, then they give a first name once and approve or veto each asset in one tap.
   - [ ] Given an expired or revoked link, when it is opened, then the bandmate sees a clear message and no data.
   - [ ] The report lists what felt slow or unclear.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 5. Tests H-05. The routes sit outside the stack's sign-in: a security change, so record it in the PRD Decisions and have the deep reviewer look at it before release.
-
-### BS-007 Spike 7: AI-content marking
-- Why: Find out whether we can mark generated images in a machine-readable way and what we must do under EU rules.
-- Acceptance criteria:
-  - [ ] Given a composed export file, when it is saved, then it carries machine-readable "made with AI" metadata (for example C2PA or IPTC) that survives the export.
-  - [ ] The report says which of the AI Act labelling duties apply to us, with sources, and what a lawyer must confirm.
-  - [ ] The report proposes the per-asset "made with AI" flag and its place in the export description.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 6 and section 8, spike 7; D-046 (R-008). Desk study plus a small test; not legal advice.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 5. Tests H-05. Result: flow built and passes in an emulated phone browser; real-phone test still owed (BS-036), report in [docs/spikes/bs-005-review-link-on-phones.md](spikes/bs-005-review-link-on-phones.md). The routes sit outside the stack's sign-in: a security change, so record it in the PRD Decisions and have the deep reviewer look at it before release.
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
@@ -47,6 +48,7 @@
   - [ ] Given a band brief with a "never like this" list, when each provider is tried, then the report says how well it followed the list.
   - [ ] The report names a first-choice and a fallback provider, or says none is good enough, and gives a rough AI cost per campaign.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). Question and context: docs/inception/architecture-handoff.md section 8, spike 1. Spends from the AI budget of the 100 EUR a month (D-017). Feeds the blind output test (E2) and AI cost per campaign (H-06). Tests H-01.
+- Status: runner and briefs ready, not run: needs an image API key from the Admin (BS-001 report: [docs/spikes/BS-001-image-provider-bakeoff.md](spikes/BS-001-image-provider-bakeoff.md)). Blocks BS-012, BS-013, BS-014, BS-034 and BS-046.
 
 ### BS-003 Spike 3: storage and signed links
 - Why: Confirm file storage works from the server and from real phones before the build depends on it.
@@ -55,15 +57,7 @@
   - [ ] The size limit is enforced on the upload and the browser security policy and bucket sharing rules work.
   - [ ] The report says whether the free tier is valid for the EU option, and what it costs at pilot size.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 3. First candidate Cloudflare R2 (EU).
-
-### BS-004 Spike 4: job queue under load
-- Why: Check that jobs in Postgres, worked by the web server, are safe on one small instance.
-- Acceptance criteria:
-  - [x] Given a job cut off by a restart mid-way, when the server comes back, then the job is retried and the AI call is not charged twice.
-  - [x] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
-  - [x] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
-- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 4. Covers how jobs are claimed without double work (lease and retry).
-- Result: done against a fake provider; report in [docs/spikes/bs-004-job-queue-under-load.md](spikes/bs-004-job-queue-under-load.md) (decision D-063). Real provider and Render runs still to do with the product code.
+- Result: desk part done, live part owed (BS-037); decision D-059 (R2 EU, short signed links, our server enforces the size limit); report in [docs/spikes/bs-003-storage-and-signed-links.md](spikes/bs-003-storage-and-signed-links.md). Not blocking: the build uses the server-upload fallback.
 
 ### BS-008 File harness ideas for files, relational data and a job queue
 - Why: The web stack asks apps to request these modules before building around a gap; the gaps must be on record.
@@ -80,6 +74,7 @@
   - [ ] Given two bands, when one signs in, then it can never read the other's data (automated isolation test).
   - [ ] The interface strings live outside the code so Italian and English both fit (see BS-019).
 - Notes: MVP capability 1. The stack's invite-only mode (`SIGN_IN_MODE=invite`, already set). Bands, gigs, assets, decisions and costs are Postgres tables of our own, not the stack's document store (architecture handoff section 3). Needs the deep reviewer before release.
+- Spike findings: data model carries the AI flag fields on assets (`ai_generated`, `ai_source_type`, provider id, date; locked, set by the worker; D-062). Jobs live in one Postgres `jobs` table (D-063), created here with the first tables. 
 
 ### BS-010 Set up the band's identity (light Identity Studio)
 - Why: The driver describes the band once so everything generated sounds like the band.
@@ -89,6 +84,7 @@
   - [ ] Given an identity change, then the next generation records which identity version it used.
   - [ ] Works at 360 px wide on a phone.
 - Notes: MVP capability 2 (mvp.md, D-006). Reference-image rules D-044. Depends on BS-003 (storage), BS-009 (sign-in and band). Tests H-01.
+- Spike findings: reference images go through the file module (D-059): the app signs only up to the size limit, then checks the real size after upload and deletes anything oversize. Direct phone upload is unproven (BS-037), so build the server-upload route first.
 
 ### BS-011 Enter a gig
 - Why: The driver types the gig once and everything in the pack is built from it.
@@ -106,6 +102,7 @@
   - [ ] The flyer is stored as a file and opens on a phone, and a cost entry is written for every AI call.
   - [ ] If the AI provider fails, the driver sees a clear message and can retry.
 - Notes: Roadmap slice X1. Needs spikes 1, 2, 3 and 4 and BS-009 to BS-011. Our own adapter for text and images, behind which the provider can be swapped (D-039). Hard monthly spend cap with an alert at 80%.
+- Spike findings: use the shared flyer template (BS-035, D-060) and the job rules of D-063 (lease, retry, a cost entry per AI call with a `job:step` key, 429s back off). Needs about 1 GB instance memory for rendering (BS-033). Blocked until an image key exists (BS-001).
 
 ### BS-013 Generate the full pre-gig pack
 - Why: The MVP promises a pack, not a single image.
@@ -114,6 +111,7 @@
   - [ ] Given the Italian or English choice, then the copy is in that language.
   - [ ] The whole pack is ready within 10 minutes in 9 cases out of 10.
 - Notes: Roadmap slice X2, MVP capability 4. Static images only, no video (D-018). A4 and A3 print-ready PDFs.
+- Spike findings: feed, story, A4 and A3 all come from one Satori template; print is Satori SVG to PDF (D-060). Ask the image provider for 2048 px or more on the long side (A3 floor about 90 ppi, aim 125; re-check on real art, BS-034). Blocked until an image key exists.
 
 ### BS-014 Curate the pack: pick, regenerate, edit text
 - Why: The AI proposes, the driver curates.
@@ -122,6 +120,7 @@
   - [ ] Given an asset, when the driver regenerates it, then a new job makes a new version and the old one stays viewable.
   - [ ] Given an edit to the text, then the asset is re-composed without a new AI call and shows the new text.
 - Notes: MVP capability 5. Every version records the prompt, the provider, the cost, the files and who created it.
+- Spike findings: text edits re-run the same template with no AI call (about 0.5 s per render). Regenerate is blocked until an image key exists; pick and text edit can be built first on fixture art.
 
 ### BS-015 Share the pack for approval by private link
 - Why: Bandmates give their view without an account, and the driver stays in control of who has the link.
@@ -130,14 +129,16 @@
   - [ ] Given a link, when the driver revokes it, then it stops working at once.
   - [ ] The driver can see who approved or vetoed and when.
 - Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Approvals never block (D-057): the driver can always export or publish.
+- Spike findings: link design proven in BS-005: random 32-byte token, only its SHA-256 stored; unknown, expired and revoked all answer 410 with no data; no-store, no-referrer and noindex headers; rate-limit these routes; body limit 2 KB. Approvals never block (D-057).
 
 ### BS-016 Bandmate approves or vetoes each asset
 - Why: Approval is one tap on a phone, and a veto leads to a quick fix.
 - Acceptance criteria:
   - [ ] Given a review link on a phone, when a bandmate opens it, then they give a first name once and see each asset.
   - [ ] Given an asset, when they approve it, then the decision is saved with their name and time.
-  - [ ] Given a veto, then a short note is required, the driver is told, and they can ask for one revision. The veto never blocks anything (D-057).
+  - [ ] Given a veto, then a short reason is optional (D-061), the driver is told, and they can ask for one revision. The veto never blocks anything (D-057).
 - Notes: MVP capability 6, H-05. Depends on the review-link item.
+- Spike findings: first name asked once and remembered; OK is one tap, No is two (sheet with four reason chips); the reason is optional (D-061, supersedes the required note above). Add a "Change my answer" link and one line saying what No triggers; keep the asset visible above the veto sheet. One decision per reviewer per asset, newest wins. Real-phone check still owed (BS-036).
 
 ### BS-017 Export a ready-to-post folder, with approval status
 - Why: The driver can always export and post by hand, and sees which assets bandmates have not approved (D-057).
@@ -146,6 +147,7 @@
   - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
   - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
 - Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
+- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057).
 
 ### BS-018 Log events and AI cost, with caps
 - Why: The success metrics must be readable and AI spend must never run away.
@@ -155,6 +157,7 @@
   - [ ] Ale can read exported campaigns per month (the North Star, D-058) and AI cost per exported campaign.
   - [ ] Ale can read the supporting metrics that depend on approval: reviewer response (share of review links fully answered before export), override rate (exports done with a vetoed or unreviewed asset) and the share of assets kept without regenerating.
 - Notes: Roadmap slice X5, MVP capability 8; success-metrics.md. The cap and logging must exist before the first pilot band.
+- Spike findings: cost entries reuse the job ledger (`job:step` key, started then done; D-063). Add a shared request pacer per provider (BS-038). Supporting metrics read approvals, which never block (D-057).
 
 ### BS-019 Italian and English interface and copy
 - Why: Italy comes first, the UK next.
@@ -162,13 +165,104 @@
   - [ ] Given the language setting, when the driver switches between Italian and English, then the interface and generated copy follow it.
   - [ ] Given Italian text with accents on a flyer, then it renders correctly with the bundled fonts.
 - Notes: D-012, D-050 to D-052 (prototype v3 had the switch). All strings kept out of the code.
+- Spike findings: Satori needs TrueType fonts (OpenType/CFF Inter broke the PDF route); Liberation Sans (TTF) was clean. Accents, euro sign and typographic apostrophe checked in BS-002 (D-060).
 
 ### BS-020 Mark generated images as made with AI
 - Why: EU labelling rules apply from launch (D-046).
 - Acceptance criteria:
   - [ ] Given an exported image, then it carries the machine-readable marking chosen in spike 7 and the per-asset flag.
   - [ ] The export description lists the flag.
-- Notes: Depends on spike 7. architecture handoff section 6.
+- Notes: Spike 7 done. architecture handoff section 6.
+- Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
+
+### BS-033 Choose the production instance size
+- Why: One pack peaks near 380 MB and 20 renders in a row near 510 MB; a 512 MB plan is too tight with the web server on it.
+- Acceptance criteria:
+  - [ ] Given the render and job numbers, then the instance size (1 GB or more, or render in a short-lived child process) is chosen and recorded in the PRD Decisions with its monthly cost.
+- Notes: From BS-002. Technical, but the monthly cost goes against the 13 to 18 EUR budget; tell Ale the figure. Before the first pilot band.
+
+### BS-034 Re-check the A3 art resolution on real art, with a print proof
+- Why: The floor (about 90 ppi, aim 125) was judged on synthetic art.
+- Acceptance criteria:
+  - [ ] Given real art from the BS-001 winner, when A3 is composed, then the lowest acceptable resolution is restated.
+  - [ ] A real print proof is looked at and the result is recorded.
+- Notes: From BS-002. Blocked on the image key (BS-001). Bleed, crop marks and CMYK were not tried; say whether a printer needs them.
+
+### BS-035 Build the shared flyer template
+- Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
+- Acceptance criteria:
+  - [ ] Given art and gig text, then feed, 9:16 story and A4 and A3 PDFs come from one proportional layout (no pixel sizes).
+  - [ ] Given a very long band name or venue, then the text wraps or shrinks and stays inside the page.
+  - [ ] Given Italian accents, the euro sign and the typographic apostrophe, then they render correctly with TrueType fonts bundled with the app.
+- Notes: From BS-002. Runs in a worker thread off the request path. Works on fixture art, so it does not need the image key.
+
+### BS-036 Phone check of the review link
+- Why: The flow passed only in an emulated browser; iOS Safari, Android Chrome and in-app browsers (WhatsApp, Instagram) are untested.
+- Acceptance criteria:
+  - [ ] Given the BS-005 phone script, when the Admin runs it on one iPhone and one Android phone, then the findings (slow, hidden by keyboard, hard to tap) are added to docs/spikes/bs-005-review-link-on-phones.md.
+- Notes: Admin task, about 10 minutes. Not blocking: BS-015 and BS-016 are built first; fixes follow from the result.
+
+### BS-037 Live storage check with real phones
+- Why: Direct phone upload to R2 is unproven; the size-limit behaviour is unconfirmed.
+- Acceptance criteria:
+  - [ ] Given an R2 EU bucket, a token and the CORS rule from the kit, when a 5 MB image is uploaded from an iPhone and an Android phone, then it downloads back identical and a wrong-size upload is refused or caught by our check.
+  - [ ] The EU free tier is confirmed on the real account.
+- Notes: Admin task (create bucket and token, about 10 minutes), then the kit in docs/spikes/bs-003-kit/. Not blocking: the build starts with server upload (D-059).
+
+### BS-038 Pace AI requests with a shared limiter
+- Why: Backing off alone took 153 s for 10 campaigns where the provider's real capacity is about 30 s.
+- Acceptance criteria:
+  - [ ] Given a provider rate limit, when 10 campaigns run at once, then refused calls (429) are rare and the batch finishes near the provider's real limit.
+- Notes: From BS-004. A token bucket per provider, just under its documented limit. Built with the real AI adapter (BS-012).
+
+### BS-039 Stop the worker cleanly on deploy
+- Why: Render sends a stop signal before it kills the process; a clean stop loses nothing.
+- Acceptance criteria:
+  - [ ] Given a deploy while a job runs, when the stop signal arrives, then the worker stops claiming and lets in-flight steps finish for a few seconds, and any job left over is retried without a second charge.
+- Notes: From BS-004. Built with the job queue in BS-009 or BS-012.
+
+### BS-040 Check which providers accept an idempotency key
+- Why: Without one, a hard crash can cost one duplicate AI call (about 0.04 EUR for an image, D-063).
+- Acceptance criteria:
+  - [ ] Given the Claude API and each image provider in BS-001, then the report says whether each accepts an idempotency key, with a link to its own docs.
+- Notes: From BS-004. Claude API can be checked now; image providers with BS-001.
+
+### BS-041 Re-run the load test with real rendering and a real provider
+- Why: BS-004 used a fake provider and queue-only memory; real rendering uses CPU and memory in the same process.
+- Acceptance criteria:
+  - [ ] Given 10 campaigns at once on the chosen Render instance with real composing and the real provider, then all finish and timings and peak memory are recorded.
+- Notes: From BS-004. Before the first pilot band. Needs BS-001, BS-012 and BS-033.
+
+### BS-042 Spike: C2PA production certificate
+- Why: A test certificate shows as "untrusted" in checkers.
+- Acceptance criteria:
+  - [ ] The report gives the price and process of a certificate from a C2PA-conformant issuer, and of a hosted signing service as the alternative, with a recommendation.
+- Notes: From BS-007. Admin step to buy once chosen. Not blocking: builds sign with a test certificate.
+
+### BS-043 Spike: AI Act Code of Practice and watermark
+- Why: We have not read the Code of Practice itself; metadata alone may not be enough.
+- Acceptance criteria:
+  - [ ] Given the full Code of Practice and the Omnibus text, then the report says whether signed metadata is enough for a small provider or an invisible watermark is also needed.
+- Notes: From BS-007. Use the `research` skill.
+
+### BS-044 Lawyer session on the AI Act points (Admin)
+- Why: BS-007 left five legal points for a lawyer, and they join the list owed before the first pilot band (D-043).
+- Acceptance criteria:
+  - [ ] Given the five questions in docs/spikes/bs-007-ai-content-marking.md section 3, then a lawyer's answers are recorded.
+- Notes: Admin task. Not blocking the build.
+
+### BS-045 Check marking on a real Instagram post (Admin)
+- Why: Whether a marked export gets an "AI info" label on Instagram rests on weak sources.
+- Acceptance criteria:
+  - [ ] Given one marked export posted to a test Instagram account, then the result (label or none) is recorded.
+- Notes: Admin task. From BS-007. Needs the export (BS-017, BS-020).
+
+### BS-046 Re-run brief-to-prompt with the chosen provider
+- Why: BS-006's three criteria are about what a person sees, and no image was generated.
+- Acceptance criteria:
+  - [ ] Given the chosen provider, then the BS-006 matrix is run and the report says which identity inputs matter and which do nothing.
+  - [ ] If the never-list is ignored, a positive-wording rewrite of it is tried in the compiler.
+- Notes: From BS-006. Needs the image key and BS-001's choice. Shares output with the blind test (E2).
 
 ### BS-021 Privacy and data basics before the first pilot band
 - Why: The pilot cannot start without these (D-043).
@@ -247,3 +341,29 @@
 - Notes: Roadmap L10.
 
 ## Done
+### BS-002 Spike 2: flyer compose test
+- Why: Show we can produce a good phone flyer, a 9:16 story and A4 and A3 print files with real Italian text on a small server.
+- Acceptance criteria:
+  - [x] Given art, a band name with Italian accents and gig details, when the compose test runs, then a feed flyer, a 9:16 story and A4 and A3 PDFs come out with the text as sharp, correct text.
+  - [x] The report gives peak memory and seconds per render on a small instance, names the print route, and states the lowest art resolution that looks acceptable at A3.
+  - [x] Rendering runs off the request path (worker thread) and a request is not blocked while it renders.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 2. Satori and resvg for images, a PDF library for print (try two).
+- Result: done; report in [docs/spikes/bs-002-flyer-compose.md](spikes/bs-002-flyer-compose.md) (D-060). Not run on Render; A3 art floor needs a re-check on real art (BS-034).
+
+### BS-004 Spike 4: job queue under load
+- Why: Check that jobs in Postgres, worked by the web server, are safe on one small instance.
+- Acceptance criteria:
+  - [x] Given a job cut off by a restart mid-way, when the server comes back, then the job is retried and the AI call is not charged twice.
+  - [x] Given 10 campaigns queued at once, when they run on a small instance, then all finish and the report gives the timings and memory.
+  - [x] Given a provider that rate-limits, when a job hits it, then the job backs off and retries instead of failing.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 4. Covers how jobs are claimed without double work (lease and retry).
+- Result: done against a fake provider; report in [docs/spikes/bs-004-job-queue-under-load.md](spikes/bs-004-job-queue-under-load.md) (decision D-063). Real provider and Render runs still to do with the product code.
+
+### BS-007 Spike 7: AI-content marking
+- Why: Find out whether we can mark generated images in a machine-readable way and what we must do under EU rules.
+- Acceptance criteria:
+  - [x] Given a composed export file, when it is saved, then it carries machine-readable "made with AI" metadata (for example C2PA or IPTC) that survives the export.
+  - [x] The report says which of the AI Act labelling duties apply to us, with sources, and what a lawyer must confirm.
+  - [x] The report proposes the per-asset "made with AI" flag and its place in the export description.
+- Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 6 and section 8, spike 7; D-046 (R-008). Desk study plus a small test; not legal advice.
+- Result: done; report in [docs/spikes/bs-007-ai-content-marking.md](spikes/bs-007-ai-content-marking.md) (D-062). Lawyer and certificate points are BS-042 to BS-044.
