@@ -31,6 +31,14 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-035 Build the shared flyer template
+- Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
+- Acceptance criteria:
+  - [ ] Given art and gig text, then feed, 9:16 story and A4 and A3 PDFs come from one proportional layout (no pixel sizes).
+  - [ ] Given a very long band name or venue, then the text wraps or shrinks and stays inside the page.
+  - [ ] Given Italian accents, the euro sign and the typographic apostrophe, then they render correctly with TrueType fonts bundled with the app.
+- Notes: From BS-002. Runs in a worker thread off the request path. Works on fixture art, so it does not need the image key.
+
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -114,7 +122,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
 
 ## Backlog
-
 ### BS-012 Walking skeleton: generate and view one flyer
 - Why: Prove the whole path works once on a phone: identity and gig in, a flyer with real text out, stored, with its cost.
 - Acceptance criteria:
@@ -189,14 +196,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given real art from the BS-001 winner, when A3 is composed, then the lowest acceptable resolution is restated.
   - [ ] A real print proof is looked at and the result is recorded.
 - Notes: From BS-002. Blocked on the image key (BS-001). Bleed, crop marks and CMYK were not tried; say whether a printer needs them.
-
-### BS-035 Build the shared flyer template
-- Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
-- Acceptance criteria:
-  - [ ] Given art and gig text, then feed, 9:16 story and A4 and A3 PDFs come from one proportional layout (no pixel sizes).
-  - [ ] Given a very long band name or venue, then the text wraps or shrinks and stays inside the page.
-  - [ ] Given Italian accents, the euro sign and the typographic apostrophe, then they render correctly with TrueType fonts bundled with the app.
-- Notes: From BS-002. Runs in a worker thread off the request path. Works on fixture art, so it does not need the image key.
 
 ### BS-036 Phone check of the review link
 - Why: The flow passed only in an emulated browser; iOS Safari, Android Chrome and in-app browsers (WhatsApp, Instagram) are untested.

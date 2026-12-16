@@ -4,6 +4,7 @@
 
 ### Added
 
+- One flyer template now makes the feed post, the 9:16 story and the A4 and A3 print files from the same layout, so they always match. Very long band names, venues and details shrink or wrap and stay on the page, and Italian accents, the euro sign and the curly apostrophe print correctly. It works on stand-in art for now; the pack feature (BS-013) will call it (BS-035).
 - The driver can share a gig for review: a private link per gig, valid 30 days, that bandmates open with no account. The driver can make several, copy one, turn it off at once, and sees who approved or vetoed and when. A link that is wrong, expired or turned off shows one clear message and no data. Bandmates see only the gig for now; approving and vetoing come with BS-016 (BS-015).
 - Every main step (campaign started, asset generated, approved, vetoed, regenerated, exported) now leaves an event with ids and counts only, and every AI call leaves a cost entry. Monthly AI caps per band and for everyone block further calls once reached, and the driver can see why. Ale can read exported campaigns per month, AI cost per exported campaign, reviewer response, override rate and assets kept without regenerating (`metrics` admin command) (BS-018).
 - The driver can switch the app between English and Italian with one tap at the top of the page. The choice is remembered on that device; the first visit follows the phone's language (BS-019).
