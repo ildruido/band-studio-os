@@ -55,6 +55,7 @@ test.describe("review link extras (BS-015)", () => {
       "UPDATE review_links SET expires_at = now() - interval '1 minute' WHERE true AND created_at = (SELECT min(created_at) FROM review_links)",
     );
     await pool.end();
+    await b.goto("about:blank");
     await b.goto(first);
     await expect(b.getByText("Questo link non funziona")).toBeVisible();
     const c = await it.newPage();
