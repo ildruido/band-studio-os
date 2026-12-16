@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { downloadUrl, loadExportSummary } from "../../src/export/api";
+import { downloadUrl, fetchExport, filenameFrom, loadExportSummary } from "../../src/export/api";
 
 const reply = (status: number, body: unknown = {}) =>
   (async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -18,8 +18,6 @@ describe("export calls", () => {
     expect(await loadExportSummary("x", down)).toBeNull();
   });
 });
-
-import { fetchExport, filenameFrom } from "../../src/export/api";
 
 describe("export download (BS-053)", () => {
   it("reads the suggested file name, with a safe fallback", () => {

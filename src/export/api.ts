@@ -33,7 +33,7 @@ export async function loadExportSummary(
   }
 }
 
-/** The address that downloads the folder. The page navigates to it, so the phone saves the file. */
+/** The address that downloads the folder. The page fetches it (`fetchExport`); the link itself is the fallback when scripts are off. */
 export const downloadUrl = (campaignId: string, lang: "en" | "it") =>
   `/api/exports/campaigns/${encodeURIComponent(campaignId)}/download?lang=${lang}`;
 

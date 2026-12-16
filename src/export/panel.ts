@@ -67,6 +67,7 @@ export async function showExportPanel(
   const failed = el("p", { className: "gig-error", role: "alert", id: "exp-error", hidden: true });
   go.onclick = async (ev) => {
     ev.preventDefault();
+    if (go.getAttribute("aria-busy") === "true") return; // one fetch at a time
     failed.hidden = true;
     go.setAttribute("aria-busy", "true");
     const file = await fetchExport(campaignId, getLang());
