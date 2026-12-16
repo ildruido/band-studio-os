@@ -37,6 +37,7 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given a review link on a phone, when a bandmate opens it, then they give a first name once and see each asset.
   - [ ] Given an asset, when they approve it, then the decision is saved with their name and time.
   - [ ] Given a veto, then a short reason is optional (D-061), the driver is told, and they can ask for one revision. The veto never blocks anything (D-057).
+  - Status: the veto is saved and shown to the driver with its reason; the "ask for one revision" action moves to BS-014 (regenerate), which needs an image key.
 - Notes: MVP capability 6, H-05. Depends on the review-link item.
 - Spike findings: first name asked once and remembered; OK is one tap, No is two (sheet with four reason chips); the reason is optional (D-061, supersedes the required note above). Add a "Change my answer" link and one line saying what No triggers; keep the asset visible above the veto sheet. One decision per reviewer per asset, newest wins. Real-phone check still owed (BS-036).
 

@@ -82,6 +82,15 @@ test.describe("bandmate approves or vetoes (BS-016)", () => {
     await flyer.getByRole("button", { name: "Send No" }).click();
     await expect(flyer.getByText("You said No")).toBeVisible();
 
+    // Passing the phone on: another name starts clean, not with Gio's answers.
+    await b.getByRole("button", { name: "Not you?" }).click();
+    await b.getByLabel("Your first name").fill("Marta");
+    await b.getByRole("button", { name: "Continue" }).click();
+    await expect(b.getByText("Hi Marta.")).toBeVisible();
+    await expect(b.getByText("You said")).toHaveCount(0);
+    await b.getByRole("button", { name: "OK" }).first().click();
+    await expect(b.getByText("You said OK")).toBeVisible();
+
     // The driver sees the answers (and a reason when there is one).
     await page.getByRole("button", { name: "Back to gigs" }).click();
     await page.getByRole("button", { name: "Share for review" }).click();
@@ -96,6 +105,7 @@ test.describe("bandmate approves or vetoes (BS-016)", () => {
       "asset_vetoed",
       "asset_approved",
       "asset_vetoed",
+      "asset_approved", // Marta's
     ]);
     await pool.end();
 

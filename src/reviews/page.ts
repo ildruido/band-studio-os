@@ -83,19 +83,27 @@ export async function mountReviewPage(token: string): Promise<void> {
     gate.hidden = true;
     list.hidden = false;
     // Answers given earlier under this name come back, so a second phone starts where they left off.
+    for (const k of Object.keys(mine)) delete mine[k]; // the last name's answers are not this one's
+    draw();
     void openReview(token, undefined, v).then((o) => {
-      if (o.ok) Object.assign(mine, o.mine);
+      if (o.ok && name === v) Object.assign(mine, o.mine);
       draw();
     });
   };
 
+  let busy = false;
   const send = async (
     a: ReviewAsset,
     decision: "approve" | "veto",
     reason: string,
     note: HTMLElement,
   ) => {
+    if (busy) return;
+    busy = true;
+    list.querySelectorAll("button").forEach((x) => (x.disabled = true));
     const res = await decide({ token, reviewer: name, assetId: a.id, decision, reason });
+    busy = false;
+    list.querySelectorAll("button").forEach((x) => (x.disabled = false));
     if (res === "saved") {
       mine[a.id] = decision;
       return draw();

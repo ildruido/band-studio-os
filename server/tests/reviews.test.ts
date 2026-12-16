@@ -337,6 +337,18 @@ describe.skipIf(!url)("reviews api", () => {
       expect(n.rows[0].n).toBe(0);
     });
 
+    it("records one event when the same answer arrives twice at once", async () => {
+      const { cid, token, f } = await setup("e6@example.com");
+      await Promise.all(
+        [1, 2, 3].map(() => decide({ token, reviewer: "Gio", assetId: f, decision: "approve" })),
+      );
+      const ev = await pool.query(
+        "SELECT 1 FROM events WHERE campaign_id=$1 AND kind='asset_approved'",
+        [cid],
+      );
+      expect(ev.rows).toHaveLength(1);
+    });
+
     it("lets a reason be at most 140 characters", async () => {
       const { cid, token, f } = await setup("e5@example.com");
       await decide({

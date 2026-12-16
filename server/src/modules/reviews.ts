@@ -162,27 +162,41 @@ const factory: ModuleFactory = ({ pool, env }) => ({
       );
       if (!asset.rows[0]) return fail(c, 404, "not_found", "no such asset");
       const key = reviewerKey(name);
-      const prev = await pool.query(
-        "SELECT decision FROM review_decisions WHERE campaign_id = $1 AND reviewer_key = $2 AND asset_id = $3",
-        [l.campaign_id, key, b.assetId],
-      );
-      await pool.query(
-        `INSERT INTO review_decisions (id, campaign_id, link_id, reviewer, reviewer_key, asset_id, decision, reason)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-         ON CONFLICT (campaign_id, reviewer_key, asset_id)
-         DO UPDATE SET link_id = EXCLUDED.link_id, reviewer = EXCLUDED.reviewer,
-                       decision = EXCLUDED.decision, reason = EXCLUDED.reason, decided_at = now()`,
-        [randomUUID(), l.campaign_id, l.link_id, name, key, b.assetId, decision, reason],
-      );
-      // Only a changed answer is an event: a repeat tap must not inflate the metrics. No name and
-      // no reason go in an event.
-      if (prev.rows[0]?.decision !== decision)
-        await recordEvent(pool, {
-          bandId: l.band_id,
-          campaignId: l.campaign_id,
-          kind: decision === "approve" ? "asset_approved" : "asset_vetoed",
-          props: { assetId: b.assetId, assetKind: asset.rows[0].kind },
-        });
+      // Read, save and event in one transaction under a lock per reviewer and asset, so a double
+      // tap records one event.
+      const db = await pool.connect();
+      try {
+        await db.query("BEGIN");
+        await db.query("SELECT pg_advisory_xact_lock(hashtext($1))", [
+          `${l.campaign_id}|${key}|${b.assetId}`,
+        ]);
+        const prev = await db.query(
+          "SELECT decision FROM review_decisions WHERE campaign_id = $1 AND reviewer_key = $2 AND asset_id = $3",
+          [l.campaign_id, key, b.assetId],
+        );
+        await db.query(
+          `INSERT INTO review_decisions (id, campaign_id, link_id, reviewer, reviewer_key, asset_id, decision, reason)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+           ON CONFLICT (campaign_id, reviewer_key, asset_id)
+           DO UPDATE SET link_id = EXCLUDED.link_id, reviewer = EXCLUDED.reviewer,
+                         decision = EXCLUDED.decision, reason = EXCLUDED.reason, decided_at = now()`,
+          [randomUUID(), l.campaign_id, l.link_id, name, key, b.assetId, decision, reason],
+        );
+        // Only a changed answer is an event. No name and no reason go in an event.
+        if (prev.rows[0]?.decision !== decision)
+          await recordEvent(db, {
+            bandId: l.band_id,
+            campaignId: l.campaign_id,
+            kind: decision === "approve" ? "asset_approved" : "asset_vetoed",
+            props: { assetId: b.assetId, assetKind: asset.rows[0].kind },
+          });
+        await db.query("COMMIT");
+      } catch (err) {
+        await db.query("ROLLBACK").catch(() => undefined);
+        throw err;
+      } finally {
+        db.release();
+      }
       return c.json({ ok: true, decision });
     });
 
