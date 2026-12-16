@@ -165,6 +165,13 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: From BS-020 and BS-035. Not run on Render; sizing is BS-033.
 - Status: done. `bash server/smoke/docker-smoke.sh` builds the image and checks both criteria; it passed on node:22-slim (Debian, Node 22). It found one real problem: the C2PA library was loaded at start-up, so a machine that cannot load it would have stopped the whole server. It now loads on first use. Not on Render; no CI job runs it yet (needs Docker and Docker Hub access).
 
+### BS-043 Spike: AI Act Code of Practice and watermark
+- Why: We have not read the Code of Practice itself; metadata alone may not be enough.
+- Acceptance criteria:
+  - [ ] Given the full Code of Practice and the Omnibus text, then the report says whether signed metadata is enough for a small provider or an invisible watermark is also needed.
+- Notes: From BS-007. Use the `research` skill.
+- Status: done, desk part (R-010, [report](research/R-010-ai-act-code-of-practice-is-signed/report.md)): verdict Reshape. Under the Code of Practice, signed metadata alone is not enough: the default is two layers (signed metadata plus an imperceptible watermark) and a free detection tool; no SME relief from the second layer, only lower fines and lighter process duties. BS-020's marking is layer one. Open for Ale: whether to plan a watermark (follow-up spike: does the chosen image provider already watermark and does it survive our export steps?) and put the metadata-only question to the lawyer (BS-044).
+
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
 - Why: Choose the image providers that can make art that feels like a band, at a cost and on ownership terms we can accept.
@@ -271,12 +278,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Acceptance criteria:
   - [ ] The report gives the price and process of a certificate from a C2PA-conformant issuer, and of a hosted signing service as the alternative, with a recommendation.
 - Notes: From BS-007. Admin step to buy once chosen. Not blocking: builds sign with a test certificate. Also say whether a signature timestamp service is needed (BS-020).
-
-### BS-043 Spike: AI Act Code of Practice and watermark
-- Why: We have not read the Code of Practice itself; metadata alone may not be enough.
-- Acceptance criteria:
-  - [ ] Given the full Code of Practice and the Omnibus text, then the report says whether signed metadata is enough for a small provider or an invisible watermark is also needed.
-- Notes: From BS-007. Use the `research` skill.
 
 ### BS-044 Lawyer session on the AI Act points (Admin)
 - Why: BS-007 left five legal points for a lawyer, and they join the list owed before the first pilot band (D-043).
