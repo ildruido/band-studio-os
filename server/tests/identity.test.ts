@@ -5,7 +5,12 @@ import { createInvite } from "../src/accounts.js";
 import { loadConfig } from "../src/config.js";
 import { migrate } from "../src/db.js";
 import { loadModules } from "../src/module-loader.js";
-import { cleanList, currentIdentity, sniffImage } from "../src/modules/identity.js";
+import {
+  cleanList,
+  currentIdentity,
+  IDENTITY_REQUESTS_PER_MINUTE,
+  sniffImage,
+} from "../src/modules/identity.js";
 import { buildApp } from "../src/wire.js";
 
 const url = process.env.TEST_DATABASE_URL;
@@ -77,6 +82,40 @@ describe.skipIf(!url)("identity", () => {
   afterAll(async () => {
     await pool.query(`DROP SCHEMA ${schema} CASCADE`);
     await pool.end();
+  });
+
+  it("counts a band rename as a new identity version", async () => {
+    const c = await join("rename@x.test");
+    // Before any identity is saved, a rename leaves version 0.
+    await call("/api/bands/me", { method: "PUT", body: JSON.stringify({ name: "Early" }) }, c);
+    expect((await (await call("/api/identity", {}, c)).json()).version).toBe(0);
+    expect((await (await put(c, good)).json()).version).toBe(1);
+    const r = await call(
+      "/api/bands/me",
+      { method: "PUT", body: JSON.stringify({ name: "Wrecks 2" }) },
+      c,
+    );
+    expect(r.status).toBe(200);
+    expect(await (await call("/api/identity", {}, c)).json()).toMatchObject({
+      version: 2,
+      name: "Wrecks 2",
+    });
+    // Same name again changes nothing.
+    await call("/api/bands/me", { method: "PUT", body: JSON.stringify({ name: "Wrecks 2" }) }, c);
+    expect((await (await call("/api/identity", {}, c)).json()).version).toBe(2);
+  });
+
+  it("rate limits the identity routes per band", async () => {
+    const c = await join("limit@x.test");
+    const codes: number[] = [];
+    for (let i = 0; i < IDENTITY_REQUESTS_PER_MINUTE + 1; i++)
+      codes.push((await put(c, good)).status);
+    // Reading is never limited.
+    expect((await call("/api/identity", {}, c)).status).toBe(200);
+    expect(codes.slice(0, IDENTITY_REQUESTS_PER_MINUTE).every((x) => x === 200)).toBe(true);
+    expect(codes.at(-1)).toBe(429);
+    // Another band is not affected.
+    expect((await put(await join("limit2@x.test"), good)).status).toBe(200);
   });
 
   it("needs sign-in", async () => {

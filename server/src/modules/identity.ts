@@ -4,6 +4,15 @@ import { bodyLimit } from "hono/body-limit";
 import type pg from "pg";
 import type { ModuleFactory, ResolveUser } from "../module-loader.js";
 import { bandForUser, MAX_BAND_NAME, type Band } from "./bands.js";
+import {
+  commit,
+  inBandTransaction,
+  snapshotOf,
+  type IdentitySnapshot,
+} from "../identity-version.js";
+import { rateLimit } from "../web.js";
+
+export type { IdentitySnapshot };
 
 export const MAX_IMAGES = 5;
 /** The phone shrinks to about 0.3 MB; this is the hard ceiling the server enforces (D-059). */
@@ -13,6 +22,7 @@ export const MAX_NEVER = 12;
 const MAX_TAG = 40;
 const MAX_NEVER_ITEM = 100;
 const MAX_CREDIT = 100;
+export const IDENTITY_REQUESTS_PER_MINUTE = 60;
 
 const fail = (
   c: Context,
@@ -49,45 +59,6 @@ export function cleanList(v: unknown, max: number, maxLen: number): string[] | n
   return out.length > max ? null : out;
 }
 
-export interface IdentitySnapshot {
-  name: string;
-  genres: string[];
-  grit: number;
-  never: string[];
-  images: { id: string; credit: string }[];
-}
-
-/** JSON with sorted keys: Postgres jsonb does not keep key order, so compare in this form. */
-function canonical(v: unknown): string {
-  return JSON.stringify(v, (_k, val: unknown) =>
-    val && typeof val === "object" && !Array.isArray(val)
-      ? Object.fromEntries(Object.entries(val).sort(([a], [b]) => (a < b ? -1 : 1)))
-      : val,
-  );
-}
-
-type Db = pg.Pool | pg.PoolClient;
-
-async function snapshotOf(db: Db, band: { id: string }): Promise<IdentitySnapshot> {
-  // One after another: a transaction's client runs one query at a time.
-  const b = await db.query("SELECT name FROM bands WHERE id = $1", [band.id]);
-  const i = await db.query("SELECT genres, grit, never FROM band_identities WHERE band_id = $1", [
-    band.id,
-  ]);
-  const imgs = await db.query(
-    "SELECT id, credit FROM band_reference_images WHERE band_id = $1 ORDER BY created_at, id",
-    [band.id],
-  );
-  const row = i.rows[0] as { genres: string[]; grit: number; never: string[] } | undefined;
-  return {
-    name: (b.rows[0]?.name as string) ?? "",
-    genres: row?.genres ?? [],
-    grit: row?.grit ?? 3,
-    never: row?.never ?? [],
-    images: imgs.rows as { id: string; credit: string }[],
-  };
-}
-
 /**
  * The band's current identity version (0 until the driver has saved one) and the inputs of that
  * version, read in one query so the two always belong together.
@@ -107,58 +78,6 @@ export async function currentIdentity(
   return { version: 0, ...(await snapshotOf(pool, { id: bandId })) };
 }
 
-/**
- * Call inside the band's transaction after any change to the inputs: when the snapshot differs
- * from the last one, it becomes the next version. An unchanged save keeps the version.
- */
-async function commit(client: pg.PoolClient, bandId: string): Promise<number> {
-  await client.query("INSERT INTO band_identities (band_id) VALUES ($1) ON CONFLICT DO NOTHING", [
-    bandId,
-  ]);
-  const cur = await client.query(
-    "SELECT version FROM band_identities WHERE band_id = $1 FOR UPDATE",
-    [bandId],
-  );
-  const version = cur.rows[0].version as number;
-  const snap = await snapshotOf(client, { id: bandId });
-  const last = await client.query(
-    "SELECT snapshot FROM band_identity_versions WHERE band_id = $1 AND version = $2",
-    [bandId, version],
-  );
-  if (version > 0 && canonical(last.rows[0]?.snapshot) === canonical(snap)) return version;
-  const next = version + 1;
-  await client.query(
-    "INSERT INTO band_identity_versions (band_id, version, snapshot) VALUES ($1, $2, $3)",
-    [bandId, next, JSON.stringify(snap)],
-  );
-  await client.query(
-    "UPDATE band_identities SET version = $2, updated_at = now() WHERE band_id = $1",
-    [bandId, next],
-  );
-  return next;
-}
-
-async function inBandTransaction<T>(
-  pool: pg.Pool,
-  bandId: string,
-  fn: (client: pg.PoolClient) => Promise<T>,
-): Promise<T> {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    // One writer per band at a time, so the image count and the version number cannot race.
-    await client.query("SELECT 1 FROM bands WHERE id = $1 FOR UPDATE", [bandId]);
-    const out = await fn(client);
-    await client.query("COMMIT");
-    return out;
-  } catch (err) {
-    await client.query("ROLLBACK").catch(() => undefined);
-    throw err;
-  } finally {
-    client.release();
-  }
-}
-
 const factory: ModuleFactory = ({ pool }) => ({
   name: "identity",
   routes(resolveUser: ResolveUser) {
@@ -175,6 +94,14 @@ const factory: ModuleFactory = ({ pool }) => ({
       }
       await next();
     });
+    // Per band, a generous ceiling so a stuck script cannot hammer the database or fill storage.
+    const limited = rateLimit({
+      max: IDENTITY_REQUESTS_PER_MINUTE,
+      windowMs: 60_000,
+      key: (c) => `identity:${c.get("band").id}`,
+    });
+    // Writes only: reading the page and its thumbnails must never lock the driver out of their own images.
+    app.use("*", (c, next) => (c.req.method === "GET" ? next() : limited(c, next)));
 
     const view = async (band: Band) => {
       const v = await pool.query("SELECT version FROM band_identities WHERE band_id = $1", [
