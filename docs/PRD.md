@@ -16,10 +16,10 @@ The MVP, built as thin end-to-end slices in this order (backlog ids in brackets)
 
 1. Seven small spikes that settle the riskiest technical questions first (BS-001 to BS-007), and filing the harness gaps (BS-008).
 2. Sign-in, identity, gig, one flyer end to end (BS-009 to BS-012).
-3. The full pack, curation, approval by link, server-checked export, events and cost caps, Italian and English, AI marking (BS-013 to BS-020).
+3. The full pack, curation, approval by link, export that records approval status, events and cost caps, Italian and English, AI marking (BS-013 to BS-020).
 4. Before any pilot band: privacy basics (BS-021). Then the free pilot of 5 to 10 bands (BS-022).
 
-Built on the studio `web` stack, phone-first, EU hosting, invite-only sign-in. The page is a phone-first site; code places all text on the flyer, AI makes only art and words; the server, not the page, blocks unapproved exports.
+Built on the studio `web` stack, phone-first, EU hosting, invite-only sign-in. The page is a phone-first site; code places all text on the flyer, AI makes only art and words; bandmate approvals are recorded on the server but never block: the driver can always export or publish (D-057).
 
 ## Out of scope
 
@@ -29,7 +29,7 @@ Built on the studio `web` stack, phone-first, EU hosting, invite-only sign-in. T
 
 ## Success
 
-North Star: approved campaigns per month (D-021). Supporting metrics are activation, time to campaign, "feels like us", repeat use and paid conversion. **All targets stay open** by Ale's rule; the events in BS-018 make them readable. Guardrails: nothing exported without approval (100%), AI cost under 30% of price, total cash under 100 EUR a month until paying customers (D-017).
+North Star: approved campaigns per month (D-021). Supporting metrics are activation, time to campaign, "feels like us", repeat use and paid conversion. **All targets stay open** by Ale's rule; the events in BS-018 make them readable. Guardrails: AI cost under 30% of price, total cash under 100 EUR a month until paying customers (D-017).
 
 ## Decisions
 
@@ -40,7 +40,7 @@ Product decisions live in the [decision log](inception/decision-log.md). Ones th
 Each has the default we proceed on:
 
 - Gate G1: the roadmap puts the "feels like us" blind test (E2) before the first slice. Fieldwork is parked (Ale), so spikes 1 and 6 produce the first evidence; start the slices when Ale says go.
-- Who must approve before export: every invited bandmate must approve and any veto blocks (D-040); a band with no invited bandmate needs the driver's own approval, to confirm with Ale before this is built. Ale may revise.
+- Approvals never block (D-057, Ale): the driver can always export or publish, whatever bandmates answered. The North Star (D-021) counts campaigns "every required bandmate approved and the driver exported"; its definition needs a one-line revision for this, to confirm with Ale before BS-018 is built.
 - Review links are a security change outside the stack's sign-in: they need an entry here when built and a deep review before release.
 - Privacy notice, retention list and processor agreements are owed before the first pilot band (D-043).
 

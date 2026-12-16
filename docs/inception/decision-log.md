@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-057 Approvals never block: the driver can always export or publish (2026-12-16)
+- Status: Active
+- Decision: Bandmate approval is advice, not a gate. The driver can always export, publish or force any step, whether bandmates approved, vetoed or never answered. Approvals and vetoes are recorded and shown, and an export notes which assets were not approved. This supersedes D-040's rule that any veto blocks and that the server refuses to export unapproved assets. Review links, first names and the decision record stay as in D-040.
+- Why: Approval may arrive late or never, and the process must not be blocking (Ale, 2026-12-16).
+- Decided by: the App Creator
+
 ### D-056 Build with the studio web stack plus user; own AI adapter, no ai-web (2026-12-16)
 - Status: Active
 - Decision: The app is a phone-first website on the studio web pack (Node, Postgres, Render EU) with the user and roadmap modules. Files, image and text generation, jobs and review links are our own modules. The ai-web module is not added. Sign-in is invite-only for the pilot.
@@ -129,7 +135,7 @@ Newest first. Each entry: id, date, decision, why, alternatives, who decided, st
 - **Why:** Meets "no account for bandmates" and "nothing is exported without approval" with the least to build and no email service.
 - **Alternatives:** Magic-link email sign-in (needs an email service, more to build); open sign-up from day one (abuse and AI cost risk during a free pilot).
 - **Decided by:** Claude (technical), within Ale's autonomy rule
-- **Status:** active
+- **Status:** partly superseded by D-057 (approvals never block; review link, hash and invite-only parts stay active)
 
 ### D-039 Code places the text, AI makes the art and the words; the AI provider is swappable
 - **Date:** 2026-11-25
