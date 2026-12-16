@@ -56,7 +56,6 @@ test.describe("review link extras (BS-015)", () => {
     );
     await pool.end();
     await b.goto(first);
-    await b.reload();
     await expect(b.getByText("Questo link non funziona")).toBeVisible();
     const c = await it.newPage();
     await c.goto(second);
