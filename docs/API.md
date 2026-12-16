@@ -43,6 +43,18 @@ Paths in use: `data/users/<userId>/...` for each person's own documents (not wit
 
 `data/users/<userId>/...` is only reachable by that user; a mismatch is `403 not_granted`. Error codes the page handles (the web adapter maps server failures onto these; anything else gets the page's generic message): `not_granted`, `quota_exceeded`, `invalid_argument`, `resource_exhausted`, `revoked`, `transform_error`, `capability_disabled`, `capability_removed`.
 
+## Bands (`/api/bands`, server module `bands`)
+
+One account owns one band, made the first time the account asks for it. The band always comes from the session, never from the request, so a band cannot reach another band's rows. Every band-owned table has a `band_id` and every query filters on it.
+
+| Route                    | Does                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------- |
+| `GET /api/bands/me`      | `{id, name}` of the caller's band (`name` is empty until set).                                |
+| `PUT /api/bands/me`      | `{name}` 1 to 80 characters; `400 invalid_argument` otherwise. Answers `{id, name}`.          |
+| `GET /api/bands/<id>`    | The caller's own band; any other id is `404` (no leak).      |
+
+Deleting an account (admin `delete-user`) deletes its band and jobs. The `jobs` table (D-063) is created here for BS-012 onward.
+
 ## AI (`Platform.sample`)
 
 Not part of the web pack: an app that uses AI adds the `ai-web` module (`.claude/packs/ai-web/STACK.md` has the `/api/ai` contract). Without it every `/api/ai/*` route answers like any unknown route.
