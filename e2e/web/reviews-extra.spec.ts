@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 // @ts-expect-error pg has no types at the repo root
 import pg from "../../server/node_modules/pg/lib/index.js";
@@ -52,7 +53,8 @@ test.describe("review link extras (BS-015)", () => {
     // expire the first link in the database
     const pool = new pg.Pool({ connectionString: url, options: "-c search_path=e2e_web" });
     await pool.query(
-      "UPDATE review_links SET expires_at = now() - interval '1 minute' WHERE true AND created_at = (SELECT min(created_at) FROM review_links)",
+      "UPDATE review_links SET expires_at = now() - interval '1 minute' WHERE token_hash = $1",
+      [createHash("sha256").update(first.split("/").pop()!).digest("hex")],
     );
     await pool.end();
     await b.goto("about:blank");
@@ -62,6 +64,5 @@ test.describe("review link extras (BS-015)", () => {
     await c.goto(second);
     await expect(c.getByRole("heading", { name: "Locomotiv, Bologna" })).toBeVisible();
     await it.close();
-    await page.reload();
   });
 });
