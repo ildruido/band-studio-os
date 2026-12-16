@@ -51,7 +51,7 @@ One account owns one band, made the first time the account asks for it. The band
 | ------------------------ | --------------------------------------------------------------------------------------------- |
 | `GET /api/bands/me`      | `{id, name}` of the caller's band (`name` is empty until set).                                |
 | `PUT /api/bands/me`      | `{name}` 1 to 80 characters; `400 invalid_argument` otherwise. Answers `{id, name}`.          |
-| `GET /api/bands/<id>`    | The caller's own band; any other id is `404` (no leak)..      |
+| `GET /api/bands/<id>`    | The caller's own band; any other id is `404` (no leak).      |
 
 Deleting an account (admin `delete-user`) deletes its band and jobs. The `jobs` table (D-063) is created here for BS-012 onward.
 

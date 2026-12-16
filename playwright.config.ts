@@ -42,7 +42,7 @@ if (hasWeb) {
     testDir: "e2e/web",
     // One database and one server: the specs share them and run one after another.
     fullyParallel: false,
-    use: { ...devices["Desktop Chrome"], baseURL: WEB },
+    use: { ...devices["Desktop Chrome"], baseURL: WEB, locale: "en-US" },
   });
   webServer.push({
     // The real server and database with a scripted AI (server/e2e/server.ts); needs Postgres at

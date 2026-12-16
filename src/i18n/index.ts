@@ -18,6 +18,7 @@ export function detectLang(languages: readonly string[] = []): Lang {
 
 export function setLang(lang: Lang): void {
   current = lang;
+  if (typeof document !== "undefined") document.documentElement.lang = lang;
 }
 
 export function t(key: Key): string {

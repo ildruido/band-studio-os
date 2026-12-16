@@ -119,10 +119,16 @@ describe.skipIf(!url)("bands", () => {
 
   it("checks the band name", async () => {
     const c = await join("name@x.test");
-    for (const name of ["", "   ", "x".repeat(81), 5]) {
+    for (const name of ["", "   ", "x".repeat(81), 5, "bad\u0000name"]) {
       const r = await call("/api/bands/me", { method: "PUT", body: JSON.stringify({ name }) }, c);
       expect(r.status).toBe(400);
     }
+    const big = await call(
+      "/api/bands/me",
+      { method: "PUT", body: JSON.stringify({ name: "x".repeat(9000) }) },
+      c,
+    );
+    expect(big.status).toBe(413);
   });
 
   it("removes the band and its jobs with the account", async () => {
