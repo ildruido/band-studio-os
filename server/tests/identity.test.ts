@@ -124,8 +124,12 @@ describe.skipIf(!url)("identity", () => {
       { ...good, genres: "punk" },
       { ...good, genres: Array.from({ length: 9 }, (_, i) => `g${i}`) },
       { ...good, never: [5] },
-    ])
-      expect((await put(c, bad)).status).toBe(400);
+    ]) {
+      const r = await put(c, bad);
+      expect(r.status).toBe(400);
+      // each rule has its own code, so the page can say which one
+      expect((await r.json()).error.code).toMatch(/^invalid_(name|genres|grit|never)$/);
+    }
     expect((await (await call("/api/identity", {}, c)).json()).version).toBe(1);
   });
 
@@ -178,7 +182,7 @@ describe.skipIf(!url)("identity", () => {
     await upload(ca, JPEG);
     const a = await (await call("/api/identity", {}, ca)).json();
     expect((await call(a.images[0].url, {}, cb)).status).toBe(404);
-    expect((await call(a.images[0].url, { method: "DELETE" }, cb)).status).toBe(200);
+    expect((await call(a.images[0].url, { method: "DELETE" }, cb)).status).toBe(404);
     expect((await (await call("/api/identity", {}, ca)).json()).images).toHaveLength(1);
     expect(await (await call("/api/identity", {}, cb)).json()).toMatchObject({
       version: 0,

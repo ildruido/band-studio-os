@@ -2,15 +2,15 @@
 // reference images. Shown once the driver is signed in. DOM calls only, no innerHTML.
 import { t } from "../i18n";
 import {
-  type Identity,
   MAX_EDGE,
-  addImage,
-  loadIdentity,
-  removeImage,
-  saveIdentity,
+  checkIdentity,
+  saveMessage,
   shrinkSize,
   splitList,
+  uploadMessage,
 } from "../identity/api";
+import { getPlatform } from "../platform";
+import type { Identity } from "../platform/capabilities/identity";
 import "../identity/identity.css";
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -28,7 +28,10 @@ async function shrink(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const { width, height } = shrinkSize(bitmap.width, bitmap.height, MAX_EDGE);
   const canvas = el("canvas", { width, height });
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, width, height);
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#fff"; // JPEG has no transparency: a see-through logo lands on white, not black
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("shrink"))), "image/jpeg", 0.85),
@@ -36,8 +39,10 @@ async function shrink(file: File): Promise<Blob> {
 }
 
 export async function mount(root: HTMLElement): Promise<void> {
-  const identity = await loadIdentity();
-  if (!identity) return; // not signed in (or no accounts): nothing to set up here
+  const maybeApi = await getPlatform().identity();
+  const identity = await maybeApi?.load();
+  if (!maybeApi || !identity) return;
+  const api = maybeApi; // not signed in (or no accounts): nothing to set up here
   let current: Identity = identity;
 
   const name = el("input", { type: "text", name: "band-name", maxLength: 80, required: true });
@@ -94,12 +99,12 @@ export async function mount(root: HTMLElement): Promise<void> {
         );
         remove.addEventListener("click", async () => {
           remove.disabled = true;
-          const r = await removeImage(img.id);
+          const r = await api.removeImage(img.id);
           if (r.ok) {
             current = r.value;
             renderImages();
           } else {
-            imageMsg.textContent = r.message;
+            imageMsg.textContent = uploadMessage(r.status, r.code);
             remove.disabled = false;
           }
         });
@@ -139,13 +144,13 @@ export async function mount(root: HTMLElement): Promise<void> {
     imageMsg.textContent = "";
     try {
       const small = await shrink(picked);
-      const r = await addImage(small, credit.value, rights.checked);
+      const r = await api.addImage(small, credit.value, rights.checked);
       if (r.ok) {
         current = r.value;
         credit.value = "";
         rights.checked = false;
         renderImages();
-      } else imageMsg.textContent = r.message;
+      } else imageMsg.textContent = uploadMessage(r.status, r.code);
     } catch {
       imageMsg.textContent = t("identity.err.type");
     }
@@ -199,22 +204,23 @@ export async function mount(root: HTMLElement): Promise<void> {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     saveMsg.textContent = "";
-    if (!name.value.trim()) {
-      saveMsg.textContent = t("identity.err.name");
-      name.focus();
-      return;
-    }
-    save.disabled = true;
-    const before = current.version;
-    const r = await saveIdentity({
+    const typed = {
       name: name.value,
       genres: splitList(genres.value, /[,\n]/),
       grit: Number(grit.value),
       never: splitList(never.value, /\n/),
-    });
+    };
+    const problem = checkIdentity(typed);
+    if (problem) {
+      saveMsg.textContent = problem;
+      return;
+    }
+    save.disabled = true;
+    const before = current.version;
+    const r = await api.save(typed);
     save.disabled = false;
     if (!r.ok) {
-      saveMsg.textContent = r.message;
+      saveMsg.textContent = saveMessage(r.status, r.code);
       return;
     }
     fill(r.value);

@@ -59,5 +59,8 @@
   "identity.err.tooLarge": "That image is too large, even after shrinking.",
   "identity.err.limit": "You already have 5 images.",
   "identity.err.upload": "Couldn't add that image. Try again.",
-  "identity.err.offline": "Couldn't reach the server. Check your connection and try again."
+  "identity.err.offline": "Couldn't reach the server. Check your connection and try again.",
+  "identity.err.nameLong": "The band name can be up to {n} characters.",
+  "identity.err.genres": "Use up to {n} genres, each up to {m} characters.",
+  "identity.err.never": "Use up to {n} lines, each up to {m} characters."
 }

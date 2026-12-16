@@ -59,5 +59,8 @@
   "identity.err.tooLarge": "L'immagine è troppo grande, anche dopo averla ridotta.",
   "identity.err.limit": "Hai già 5 immagini.",
   "identity.err.upload": "Non riesco ad aggiungere l'immagine. Riprova.",
-  "identity.err.offline": "Server non raggiungibile. Controlla la connessione e riprova."
+  "identity.err.offline": "Server non raggiungibile. Controlla la connessione e riprova.",
+  "identity.err.nameLong": "Il nome della band può avere al massimo {n} caratteri.",
+  "identity.err.genres": "Usa al massimo {n} generi, ciascuno di al massimo {m} caratteri.",
+  "identity.err.never": "Usa al massimo {n} righe, ciascuna di al massimo {m} caratteri."
 }

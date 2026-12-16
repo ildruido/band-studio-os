@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { addImage, shrinkSize, splitList, uploadMessage } from "../../src/identity/api";
+import {
+  checkIdentity,
+  saveMessage,
+  shrinkSize,
+  splitList,
+  uploadMessage,
+} from "../../src/identity/api";
 import { setLang } from "../../src/i18n";
 
 describe("identity helpers", () => {
@@ -24,15 +30,19 @@ describe("identity helpers", () => {
     expect(uploadMessage(409)).toMatch(/5 immagini/);
     setLang("en");
   });
-  it("sends the rights confirmation and credit with the image", async () => {
-    let seen: RequestInit | undefined;
-    const f = (async (_u: string, init: RequestInit) => {
-      seen = init;
-      return new Response("{}", { status: 201 });
-    }) as unknown as typeof fetch;
-    await addImage(new Blob(["x"], { type: "image/jpeg" }), " Ada Lovelace ", true, f);
-    const h = seen!.headers as Record<string, string>;
-    expect(h["x-rights-confirmed"]).toBe("yes");
-    expect(decodeURIComponent(h["x-credit"]!)).toBe("Ada Lovelace");
+  it("checks the form before sending and names the rule that failed", () => {
+    setLang("en");
+    const ok = { name: "Wrecks", genres: ["punk"], never: ["stock photos"] };
+    expect(checkIdentity(ok)).toBeNull();
+    expect(checkIdentity({ ...ok, name: " " })).toMatch(/band name/);
+    expect(checkIdentity({ ...ok, genres: Array(9).fill("g") })).toMatch(/up to 8 genres/);
+    expect(checkIdentity({ ...ok, never: ["x".repeat(101)] })).toMatch(/100 characters/);
+  });
+  it("explains a failed save by the server's code, not always as a name problem", () => {
+    setLang("en");
+    expect(saveMessage(400, "invalid_genres")).toMatch(/genres/);
+    expect(saveMessage(400, "invalid_never")).toMatch(/lines/);
+    expect(saveMessage(0, "unreachable")).toMatch(/connection/);
+    expect(saveMessage(500, "x")).toMatch(/Couldn't save/);
   });
 });

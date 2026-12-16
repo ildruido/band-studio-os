@@ -88,16 +88,23 @@ async function snapshotOf(db: Db, band: { id: string }): Promise<IdentitySnapsho
   };
 }
 
-/** The band's current identity version (0 until the driver has saved one) and its inputs. */
+/**
+ * The band's current identity version (0 until the driver has saved one) and the inputs of that
+ * version, read in one query so the two always belong together.
+ */
 export async function currentIdentity(
   pool: pg.Pool,
   bandId: string,
 ): Promise<{ version: number } & IdentitySnapshot> {
-  const v = await pool.query("SELECT version FROM band_identities WHERE band_id = $1", [bandId]);
-  return {
-    version: (v.rows[0]?.version as number) ?? 0,
-    ...(await snapshotOf(pool, { id: bandId })),
-  };
+  const r = await pool.query(
+    `SELECT i.version, v.snapshot FROM band_identities i
+     LEFT JOIN band_identity_versions v ON v.band_id = i.band_id AND v.version = i.version
+     WHERE i.band_id = $1`,
+    [bandId],
+  );
+  const row = r.rows[0] as { version: number; snapshot: IdentitySnapshot | null } | undefined;
+  if (row?.snapshot) return { version: row.version, ...row.snapshot };
+  return { version: 0, ...(await snapshotOf(pool, { id: bandId })) };
 }
 
 /**
@@ -170,9 +177,12 @@ const factory: ModuleFactory = ({ pool }) => ({
     });
 
     const view = async (band: Band) => {
-      const cur = await currentIdentity(pool, band.id);
+      const v = await pool.query("SELECT version FROM band_identities WHERE band_id = $1", [
+        band.id,
+      ]);
+      const cur = await snapshotOf(pool, band);
       return {
-        version: cur.version,
+        version: (v.rows[0]?.version as number) ?? 0,
         name: cur.name,
         genres: cur.genres,
         grit: cur.grit,
@@ -198,13 +208,13 @@ const factory: ModuleFactory = ({ pool }) => ({
         const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
         const name = typeof body?.name === "string" ? body.name.trim() : "";
         if (!name || name.length > MAX_BAND_NAME || CONTROL.test(name))
-          return fail(c, 400, "invalid_argument", `name must be 1 to ${MAX_BAND_NAME} characters`);
+          return fail(c, 400, "invalid_name", `name must be 1 to ${MAX_BAND_NAME} characters`);
         const genres = cleanList(body?.genres, MAX_GENRES, MAX_TAG);
         if (!genres)
           return fail(
             c,
             400,
-            "invalid_argument",
+            "invalid_genres",
             `genres: up to ${MAX_GENRES}, ${MAX_TAG} characters each`,
           );
         const never = cleanList(body?.never, MAX_NEVER, MAX_NEVER_ITEM);
@@ -212,12 +222,12 @@ const factory: ModuleFactory = ({ pool }) => ({
           return fail(
             c,
             400,
-            "invalid_argument",
+            "invalid_never",
             `never list: up to ${MAX_NEVER}, ${MAX_NEVER_ITEM} characters each`,
           );
         const grit = body?.grit;
         if (typeof grit !== "number" || !Number.isInteger(grit) || grit < 1 || grit > 5)
-          return fail(c, 400, "invalid_argument", "grit must be a whole number from 1 to 5");
+          return fail(c, 400, "invalid_grit", "grit must be a whole number from 1 to 5");
         const band = c.get("band");
         await inBandTransaction(pool, band.id, async (client) => {
           await client.query("UPDATE bands SET name = $2, updated_at = now() WHERE id = $1", [
@@ -295,13 +305,16 @@ const factory: ModuleFactory = ({ pool }) => ({
 
     app.delete("/images/:id", async (c) => {
       const band = c.get("band");
-      await inBandTransaction(pool, band.id, async (client) => {
+      const removed = await inBandTransaction(pool, band.id, async (client) => {
         const r = await client.query(
           "DELETE FROM band_reference_images WHERE id = $1 AND band_id = $2",
           [c.req.param("id"), band.id],
         );
-        if (r.rowCount) await commit(client, band.id);
+        if (!r.rowCount) return false;
+        await commit(client, band.id);
+        return true;
       });
+      if (!removed) return fail(c, 404, "not_found", "no such image");
       return c.json(await view(band));
     });
     return app as unknown as Hono;
