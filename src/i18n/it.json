@@ -149,6 +149,7 @@
   "exp.title": "Esporta",
   "exp.back": "Torna alle date",
   "exp.err.load": "Non riusciamo a caricare l'esportazione. Riprova tra poco.",
+  "exp.err.download": "Non è stato possibile creare la cartella. Controlla la connessione e tocca di nuovo Scarica.",
   "exp.empty": "Niente da esportare per ora: questa data non ha ancora file pronti.",
   "exp.noFile": "nessun file ancora",
   "exp.status.approved": "approvato",

@@ -45,6 +45,14 @@ test.describe("export folder (BS-017)", () => {
     await expect(page.locator("#exp-download")).toBeHidden();
     await page.getByRole("button", { name: "Export anyway" }).click();
     await expect(page.locator("#exp-warning")).toBeHidden();
+    // A failing download shows a plain message, and a second tap works once the server recovers.
+    let fail = true;
+    await page.route("**/api/exports/campaigns/*/download*", (route) =>
+      fail ? route.fulfill({ status: 500, body: "{}" }) : route.continue(),
+    );
+    await page.locator("#exp-download").click();
+    await expect(page.locator("#exp-error")).toContainText("could not be made");
+    fail = false;
     const [download] = await Promise.all([
       page.waitForEvent("download"),
       page.locator("#exp-download").click(),

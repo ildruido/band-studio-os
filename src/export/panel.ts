@@ -2,7 +2,7 @@
 // plain warning comes first when something is vetoed or not reviewed; it can be dismissed, and the
 // export always works (D-057).
 import { getLang, t, type Key } from "../i18n";
-import { downloadUrl, loadExportSummary } from "./api";
+import { downloadUrl, fetchExport, loadExportSummary } from "./api";
 import "./export.css";
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -63,6 +63,27 @@ export async function showExportPanel(
   const go = el("a", { id: "exp-download", className: "exp-download" }, t("exp.download"));
   go.href = downloadUrl(campaignId, getLang());
   go.setAttribute("download", "");
+  // Fetch the folder ourselves so a failure shows a plain message and the driver can tap again.
+  const failed = el("p", { className: "gig-error", role: "alert", id: "exp-error", hidden: true });
+  go.onclick = async (ev) => {
+    ev.preventDefault();
+    if (go.getAttribute("aria-busy") === "true") return; // one fetch at a time
+    failed.hidden = true;
+    go.setAttribute("aria-busy", "true");
+    const file = await fetchExport(campaignId, getLang());
+    go.removeAttribute("aria-busy");
+    if (!file.ok) {
+      failed.textContent = t("exp.err.download");
+      failed.hidden = false;
+      return;
+    }
+    const url = URL.createObjectURL(file.blob);
+    const a = el("a", { href: url, download: file.filename });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
 
   const actions = el("div", { className: "gig-actions" });
   if (s.needsWarning) {
@@ -85,7 +106,7 @@ export async function showExportPanel(
     };
     section.append(warn);
   }
-  section.append(list);
+  section.append(list, failed);
   actions.append(go, backBtn);
   section.append(actions);
 }

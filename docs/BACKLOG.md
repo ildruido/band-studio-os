@@ -151,6 +151,13 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
 - Status: built (BS-051): the allowance reports blocked below `MIN_CALL_MICROS` (EUR 0.10, a guess that must stay at or below the smallest real call estimate), and `src/ai/allowance.ts` gives `loadAllowance` and `blockedMessage` (EN/IT). No screen calls them yet: BS-012 to BS-014 must call `loadAllowance` first and show `blockedMessage` instead of starting a job. Recorded edges: a retry across a month boundary counts in the first month; a replay of an already started job passes even when the allowance now reads blocked.
 
+### BS-053 Clear message when an export fails
+- Why: The download is a plain link, so a failure shows the browser's error page.
+- Acceptance criteria:
+  - [ ] Given an export that fails, then the driver sees a plain message in their language and can try again.
+- Notes: From BS-017.
+- Status: built (BS-053): the Download button fetches the folder itself; on failure a plain EN/IT message shows and the same button retries. Tested in a browser with a forced 500. Follow-up: the folder is held in phone memory as one blob; fine for pilot sizes, revisit if exports grow past a few hundred MB.
+
 ### BS-054 Docker smoke check
 - Why: The image has not been built since the flyer fonts and the native C2PA library arrived.
 - Acceptance criteria:
@@ -322,11 +329,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Given a deploy on Render, when two phones open a review link, then each is counted under its own address and the limit trips for one without blocking the other.
 - Notes: From BS-015. Needs a Render deploy; part of the first release check.
 
-### BS-053 Clear message when an export fails
-- Why: The download is a plain link, so a failure shows the browser's error page.
-- Acceptance criteria:
-  - [ ] Given an export that fails, then the driver sees a plain message in their language and can try again.
-- Notes: From BS-017.
 
 ### BS-055 Handle provider images that already carry marks
 - Why: Some image providers add their own C2PA data; signing on top must not break or drop it.
