@@ -38,7 +38,15 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] The export description lists the flag.
 - Notes: Spike 7 done. architecture handoff section 6.
 - Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
-- Status: marking module `server/src/marking.ts` done and tested (PNG and JPEG: XMP/IPTC then C2PA; PDF: C2PA only; per-asset flag; description lines EN/IT; fails closed in production without a certificate, D-067). Not yet wired into an export because the bundle (BS-017) and flyer render (BS-035) are not merged: BS-017 must call `markFile` last and add `descriptionBlock` to the bundle.
+- Status: marking module `server/src/marking.ts` done and tested (PNG and JPEG: XMP/IPTC then C2PA; PDF: C2PA only; per-asset flag; description lines EN/IT; certificate from the environment, D-068). Not yet wired into an export because the bundle (BS-017) is not built: BS-017 must call `markFile` last and add `descriptionBlock` to the bundle.
+
+### BS-035 Build the shared flyer template
+- Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
+- Acceptance criteria:
+  - [ ] Given art and gig text, then feed, 9:16 story and A4 and A3 PDFs come from one proportional layout (no pixel sizes).
+  - [ ] Given a very long band name or venue, then the text wraps or shrinks and stays inside the page.
+  - [ ] Given Italian accents, the euro sign and the typographic apostrophe, then they render correctly with TrueType fonts bundled with the app.
+- Notes: From BS-002. Runs in a worker thread off the request path. Works on fixture art, so it does not need the image key.
 
 ## To test
 ### BS-005 Spike 5: review link on phones
@@ -75,6 +83,16 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Works at 360 px wide on a phone.
 - Notes: MVP capability 2 (mvp.md, D-006). Reference-image rules D-044. Depends on BS-003 (storage), BS-009 (sign-in and band). Tests H-01.
 - Spike findings: reference images go through the file module (D-059): the app signs only up to the size limit, then checks the real size after upload and deletes anything oversize. Direct phone upload is unproven (BS-037), so build the server-upload route first.
+
+### BS-015 Share the pack for approval by private link
+- Why: Bandmates give their view without an account, and the driver stays in control of who has the link.
+- Acceptance criteria:
+  - [ ] Given a campaign, when the driver creates a review link, then it is long, random, stored only as a hash, valid 30 days and tied to that campaign only.
+  - [ ] Given a link, when the driver revokes it, then it stops working at once.
+  - [ ] The driver can see who approved or vetoed and when.
+- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Approvals never block (D-057): the driver can always export or publish.
+- Spike findings: link design proven in BS-005: random 32-byte token, only its SHA-256 stored; unknown, expired and revoked all answer 410 with no data; no-store, no-referrer and noindex headers; rate-limit these routes; body limit 2 KB. Approvals never block (D-057).
+- Status: built. Driver side (create, copy, several per gig, turn off, list of answers) and the bandmate landing page (shows the gig, or one message for a dead link). The bandmate's own name and OK/No buttons are BS-016; the `review_decisions` table already exists for it. Real-phone check owed (BS-036). Needs the deep review before release.
 
 ### BS-018 Log events and AI cost, with caps
 - Why: The success metrics must be readable and AI spend must never run away.
@@ -113,7 +131,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
 
 ## Backlog
-
 ### BS-012 Walking skeleton: generate and view one flyer
 - Why: Prove the whole path works once on a phone: identity and gig in, a flyer with real text out, stored, with its cost.
 - Acceptance criteria:
@@ -142,15 +159,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: MVP capability 5. Every version records the prompt, the provider, the cost, the files and who created it.
 - Spike findings: text edits re-run the same template with no AI call (about 0.5 s per render). Regenerate is blocked until an image key exists; pick and text edit can be built first on fixture art.
 
-### BS-015 Share the pack for approval by private link
-- Why: Bandmates give their view without an account, and the driver stays in control of who has the link.
-- Acceptance criteria:
-  - [ ] Given a campaign, when the driver creates a review link, then it is long, random, stored only as a hash, valid 30 days and tied to that campaign only.
-  - [ ] Given a link, when the driver revokes it, then it stops working at once.
-  - [ ] The driver can see who approved or vetoed and when.
-- Notes: Roadmap slice X3, MVP capability 6. Security change outside the stack's sign-in: record in PRD Decisions, deep review before release. Approvals never block (D-057): the driver can always export or publish.
-- Spike findings: link design proven in BS-005: random 32-byte token, only its SHA-256 stored; unknown, expired and revoked all answer 410 with no data; no-store, no-referrer and noindex headers; rate-limit these routes; body limit 2 KB. Approvals never block (D-057).
-
 ### BS-016 Bandmate approves or vetoes each asset
 - Why: Approval is one tap on a phone, and a veto leads to a quick fix.
 - Acceptance criteria:
@@ -167,7 +175,7 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an asset that is vetoed or not yet reviewed, when the driver exports, then the export still works, the asset is marked as not approved in the description file, and the driver sees a plain warning first that they can dismiss.
   - [ ] The description file lists each asset, its format, caption, schedule and a "made with AI" flag.
 - Notes: Roadmap slice X4, MVP capability 7. The export bundle is the first connector; later connectors read the same bundle (D-009, D-040, D-057). Deep review before release.
-- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057). From BS-020: call `markFile` (server/src/marking.ts) as the last step per file, build the signer once and run it in the worker, add `descriptionBlock`; release step: set `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (a self-made long-lived test certificate is fine, D-067).
+- Spike findings: the bundle is built from the same template (D-060); marking is the last step of export and nothing may re-encode afterwards (D-062). Not approved is shown, never blocking (D-057). From BS-020: call `markFile` (server/src/marking.ts) as the last step per file, build the signer once and run it in the worker, add `descriptionBlock`; release step: set `C2PA_CERT_CHAIN_PEM` and `C2PA_PRIVATE_KEY_PEM` in Render (a self-made long-lived test certificate is fine, D-068).
 
 ### BS-019 Italian and English interface and copy
 - Why: Italy comes first, the UK next.
@@ -189,14 +197,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given real art from the BS-001 winner, when A3 is composed, then the lowest acceptable resolution is restated.
   - [ ] A real print proof is looked at and the result is recorded.
 - Notes: From BS-002. Blocked on the image key (BS-001). Bleed, crop marks and CMYK were not tried; say whether a printer needs them.
-
-### BS-035 Build the shared flyer template
-- Why: One template makes the feed flyer, story, A4 and A3 match (D-060).
-- Acceptance criteria:
-  - [ ] Given art and gig text, then feed, 9:16 story and A4 and A3 PDFs come from one proportional layout (no pixel sizes).
-  - [ ] Given a very long band name or venue, then the text wraps or shrinks and stays inside the page.
-  - [ ] Given Italian accents, the euro sign and the typographic apostrophe, then they render correctly with TrueType fonts bundled with the app.
-- Notes: From BS-002. Runs in a worker thread off the request path. Works on fixture art, so it does not need the image key.
 
 ### BS-036 Phone check of the review link
 - Why: The flow passed only in an emulated browser; iOS Safari, Android Chrome and in-app browsers (WhatsApp, Instagram) are untested.

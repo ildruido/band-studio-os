@@ -23,6 +23,7 @@ COPY server/package.json server/package-lock.json ./
 RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY server/migrations ./migrations
+COPY server/assets ./assets
 COPY --from=web /app/dist-web ./web
 USER node
 EXPOSE 8080
