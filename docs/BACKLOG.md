@@ -21,12 +21,13 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
-### BS-054 Docker smoke check
-- Why: The image has not been built since the flyer fonts and the native C2PA library arrived.
+### BS-048 Identity policy fixes
+- Why: Small gaps in the identity form left by BS-010 touch consent and versioning.
 - Acceptance criteria:
-  - [ ] Given the production Docker image on node:22-slim, then the flyer renders with the bundled fonts and a marked PNG verifies, and the C2PA library loads lazily so startup does not fail without it.
-- Notes: From BS-020 and BS-035. Not run on Render; sizing is BS-033.
-- Status: done. `bash server/smoke/docker-smoke.sh` builds the image and checks both criteria; it passed on node:22-slim (Debian, Node 22). It found one real problem: the C2PA library was loaded at start-up, so a machine that cannot load it would have stopped the whole server. It now loads on first use. Not on Render; no CI job runs it yet (needs Docker and Docker Hub access).
+  - [ ] Given the rights sentence at upload, then it also names the D-044 exclusions (fans, crowds, minors, other people's artwork).
+  - [ ] Given a band rename, then the identity version changes like any other identity edit.
+  - [ ] Given the identity routes, then they have a rate limit.
+- Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
 
 ## To test
 ### BS-005 Spike 5: review link on phones
@@ -134,6 +135,21 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
 - Notes: D-012, D-050 to D-052 (prototype v3 had the switch). All strings kept out of the code.
 - Status: the switch and all current screens are built (PR 84, D-065). Not yet met: generated copy following the language (no generator until BS-012, which must send the language with the generate request) and accents on a flyer with the bundled fonts (library done in BS-035; no flyer screen yet). Switching reloads the page and clears unfinished forms (BS-049).
 - Spike findings: Satori needs TrueType fonts (OpenType/CFF Inter broke the PDF route); Liberation Sans (TTF) was clean. Accents, euro sign and typographic apostrophe checked in BS-002 (D-060).
+
+### BS-051 Show the driver why AI is blocked
+- Why: When a cap stops a call the driver must see why, in their language (BS-018).
+- Acceptance criteria:
+  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
+  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
+- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
+- Status: built (BS-051): the allowance reports blocked below `MIN_CALL_MICROS` (EUR 0.10, a guess that must stay at or below the smallest real call estimate), and `src/ai/allowance.ts` gives `loadAllowance` and `blockedMessage` (EN/IT). No screen calls them yet: BS-012 to BS-014 must call `loadAllowance` first and show `blockedMessage` instead of starting a job. Recorded edges: a retry across a month boundary counts in the first month; a replay of an already started job passes even when the allowance now reads blocked.
+
+### BS-054 Docker smoke check
+- Why: The image has not been built since the flyer fonts and the native C2PA library arrived.
+- Acceptance criteria:
+  - [ ] Given the production Docker image on node:22-slim, then the flyer renders with the bundled fonts and a marked PNG verifies, and the C2PA library loads lazily so startup does not fail without it.
+- Notes: From BS-020 and BS-035. Not run on Render; sizing is BS-033.
+- Status: done. `bash server/smoke/docker-smoke.sh` builds the image and checks both criteria; it passed on node:22-slim (Debian, Node 22). It found one real problem: the C2PA library was loaded at start-up, so a machine that cannot load it would have stopped the whole server. It now loads on first use. Not on Render; no CI job runs it yet (needs Docker and Docker Hub access).
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
@@ -281,14 +297,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] Existing rows are moved without loss.
 - Notes: From BS-010 and BS-017. D-059. Needs BS-037. Do before the first pilot band.
 
-### BS-048 Identity policy fixes
-- Why: Small gaps in the identity form left by BS-010 touch consent and versioning.
-- Acceptance criteria:
-  - [ ] Given the rights sentence at upload, then it also names the D-044 exclusions (fans, crowds, minors, other people's artwork).
-  - [ ] Given a band rename, then the identity version changes like any other identity edit.
-  - [ ] Given the identity routes, then they have a rate limit.
-- Notes: From BS-010 and D-044. Technical choices are ours; record them in the PR.
-
 ### BS-049 Small UI polish
 - Why: A set of rough edges found in review, none blocking.
 - Acceptance criteria:
@@ -306,13 +314,6 @@ Blocked on an image key: BS-001, BS-006 (images part), BS-012, BS-013, BS-014 (r
   - [ ] The exploratory gig e2e uses the shared `signUp` helper; the one flaky sign-up seen in a reviews e2e is found or ruled out.
   - [ ] Export description strings move into the i18n files (BS-020).
 - Notes: Technical only. Merged from the BS-009, BS-011, BS-017 and BS-020 follow-ups.
-
-### BS-051 Show the driver why AI is blocked
-- Why: When a cap stops a call the driver must see why, in their language (BS-018).
-- Acceptance criteria:
-  - [ ] Given a band or global cap reached, when the driver asks for anything that needs AI, then a plain message in English or Italian says which limit stopped them.
-  - [ ] `GET /api/events/allowance` reports blocked when less than one call's estimate remains.
-- Notes: From BS-018. Known edges to decide or record: a retry across a month boundary counts in the first month. Pairs with BS-012.
 
 ### BS-052 Check the real client address behind Render
 - Why: The review-link rate limit counts per address; behind Render's proxy it only works if `X-Forwarded-For` carries the real client.

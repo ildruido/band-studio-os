@@ -171,6 +171,13 @@ async function spendAndCaps(db: pg.Pool | pg.PoolClient, bandId: string) {
   };
 }
 
+/**
+ * What one AI call is expected to cost at least. The allowance reports blocked when less than this
+ * remains, so the driver is told up front instead of failing at the first call (BS-051). A guess
+ * until BS-012 knows the real estimates; keep it at or below the smallest estimate used there.
+ */
+export const MIN_CALL_MICROS = 100_000;
+
 /** What the driver sees: their own allowance and, if blocked, why. The global figures stay private. */
 export async function allowanceFor(pool: pg.Pool, bandId: string) {
   const s = await spendAndCaps(pool, bandId);
@@ -178,8 +185,9 @@ export async function allowanceFor(pool: pg.Pool, bandId: string) {
   const resetsOn = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1))
     .toISOString()
     .slice(0, 10);
-  const globalFull = s.globalLimit === null || s.globalSpent >= s.globalLimit;
-  const bandFull = s.bandLimit === null || s.bandSpent >= s.bandLimit;
+  // Full means less than one call's estimate is left, the same test `reserveAiCall` applies.
+  const globalFull = s.globalLimit === null || s.globalSpent + MIN_CALL_MICROS > s.globalLimit;
+  const bandFull = s.bandLimit === null || s.bandSpent + MIN_CALL_MICROS > s.bandLimit;
   const reason: CapReason | null = globalFull ? "global_cap" : bandFull ? "band_allowance" : null;
   const limit = s.bandLimit ?? 0;
   return {

@@ -111,7 +111,7 @@ Assets live in `campaign_assets` (BS-016); BS-017 added `format`, `mime`, `file`
 
 Events and AI cost entries are written by the server (no route writes them). Admin commands `metrics [YYYY-MM]`, `ai-caps` and `set-ai-cap` read and set them.
 
-- `GET /api/events/allowance`: the signed-in band's AI allowance for this calendar month (UTC): `{ blocked, reason, usedEur, limitEur, remainingEur, resetsOn }`. `reason` is `null`, `"band_allowance"` (the band used its own allowance) or `"global_cap"` (AI is paused for everyone; no global figures are shown). 401 when not signed in.
+- `GET /api/events/allowance`: the signed-in band's AI allowance for this calendar month (UTC): `{ blocked, reason, usedEur, limitEur, remainingEur, resetsOn }`. `reason` is `null`, `"band_allowance"` (the band used its own allowance, or less than one call's estimate is left) or `"global_cap"` (AI is paused for everyone; no global figures are shown). 401 when not signed in.
 
 ## AI (`Platform.sample`)
 

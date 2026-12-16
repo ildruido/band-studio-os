@@ -42,8 +42,8 @@
   "identity.never": "Mai così (uno per riga)",
   "identity.neverHelp": "Aspetti, parole o cliché da tenere lontani. Fino a 12.",
   "identity.images": "Immagini di riferimento",
-  "identity.imagesHelp": "Fino a 5 foto o grafiche che vi somigliano. Solo immagini che hai il diritto di usare.",
-  "identity.rights": "Ho il diritto di usare questa immagine e le persone riconoscibili hanno dato il consenso.",
+  "identity.imagesHelp": "Fino a 5 foto o grafiche che vi somigliano. Solo immagini che hai il diritto di usare: niente fan, folla, minorenni o opere di altri.",
+  "identity.rights": "Ho il diritto di usare questa immagine e le persone riconoscibili hanno dato il consenso. Non ritrae fan, folla, minorenni o opere di altri.",
   "identity.credit": "Crediti del fotografo o dell'artista (facoltativo)",
   "identity.addImage": "Aggiungi un'immagine",
   "identity.remove": "Rimuovi",
@@ -156,5 +156,7 @@
   "exp.status.notReviewed": "non ancora visto",
   "exp.warn": "Non tutto è approvato: {vetoed} bocciati, {notReviewed} non ancora visti. Puoi esportare lo stesso; il file di descrizione li segna come non approvati.",
   "exp.anyway": "Esporta comunque",
-  "exp.download": "Scarica la cartella"
+  "exp.download": "Scarica la cartella",
+  "ai.blocked.band": "Hai usato il budget AI di questo mese, quindi non possiamo creare nuovo materiale fino al {date}. Tutto ciò che hai già creato resta tuo da rivedere ed esportare.",
+  "ai.blocked.global": "L'AI è in pausa per tutti per ora, quindi non possiamo creare nuovo materiale. Tutto ciò che hai già creato resta tuo da rivedere ed esportare. Riprova più tardi."
 }

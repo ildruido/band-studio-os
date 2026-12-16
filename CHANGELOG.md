@@ -5,9 +5,11 @@
 ### Changed
 
 - The server now starts even on a machine where the signing library for "made with AI" marks cannot load; only exporting AI images needs it. A new `server/smoke/docker-smoke.sh` checks the production image (fonts, flyer, marked PNG) (BS-054).
+- The reference-image sentence now says plainly that fans, crowds, minors and other people's artwork are not allowed (English and Italian); renaming the band now counts as a new identity version; the identity screens have a request limit per band (BS-048).
 
 ### Added
 
+- When the monthly AI allowance (the band's own, or the global pause) stops a request, the driver now gets one plain message in English or Italian saying which limit it was and when it resets, and the allowance reports "blocked" as soon as less than one call's cost is left, instead of failing at the first call. The message is ready; the screens that ask for AI (BS-012 to BS-014) will show it (BS-051).
 - The driver can export a gig as one downloadable folder: images, print PDFs, a captions file, a suggested posting schedule and a description file listing each asset with its format, caption, schedule, approval and "made with AI" flag, in English or Italian. It always works, whatever bandmates answered: if something is vetoed or not yet reviewed, one plain warning shows first ("Export anyway"), and the description marks those assets as NOT APPROVED. Every AI image and PDF is marked as made with AI as the very last step (BS-017). Nothing can be exported until the pack feature (BS-013) makes the files.
 - A bandmate who opens a review link gives their first name once, then approves each asset with one tap, or says No with two taps (four quick reasons or a few typed words, all optional). They can change their answer, and the screen says what No does. The driver sees each answer with the reason, and nothing is ever blocked (BS-016).
 - Exported AI images are now marked as made with AI: a machine-readable "digital source type" note plus a signed content credential, written as the very last export step, and the export description lists each AI asset with its provider and date, in English or Italian. Band photos with no AI step are left untouched. The marking code and its tests are in; the export bundle (BS-017) will call it (BS-020).
