@@ -95,14 +95,13 @@ const factory: ModuleFactory = ({ pool }) => ({
       await next();
     });
     // Per band, a generous ceiling so a stuck script cannot hammer the database or fill storage.
-    app.use(
-      "*",
-      rateLimit({
-        max: IDENTITY_REQUESTS_PER_MINUTE,
-        windowMs: 60_000,
-        key: (c) => `identity:${c.get("band").id}`,
-      }),
-    );
+    const limited = rateLimit({
+      max: IDENTITY_REQUESTS_PER_MINUTE,
+      windowMs: 60_000,
+      key: (c) => `identity:${c.get("band").id}`,
+    });
+    // Writes only: reading the page and its thumbnails must never lock the driver out of their own images.
+    app.use("*", (c, next) => (c.req.method === "GET" ? next() : limited(c, next)));
 
     const view = async (band: Band) => {
       const v = await pool.query("SELECT version FROM band_identities WHERE band_id = $1", [

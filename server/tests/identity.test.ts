@@ -86,6 +86,9 @@ describe.skipIf(!url)("identity", () => {
 
   it("counts a band rename as a new identity version", async () => {
     const c = await join("rename@x.test");
+    // Before any identity is saved, a rename leaves version 0.
+    await call("/api/bands/me", { method: "PUT", body: JSON.stringify({ name: "Early" }) }, c);
+    expect((await (await call("/api/identity", {}, c)).json()).version).toBe(0);
     expect((await (await put(c, good)).json()).version).toBe(1);
     const r = await call(
       "/api/bands/me",
@@ -106,11 +109,13 @@ describe.skipIf(!url)("identity", () => {
     const c = await join("limit@x.test");
     const codes: number[] = [];
     for (let i = 0; i < IDENTITY_REQUESTS_PER_MINUTE + 1; i++)
-      codes.push((await call("/api/identity", {}, c)).status);
+      codes.push((await put(c, good)).status);
+    // Reading is never limited.
+    expect((await call("/api/identity", {}, c)).status).toBe(200);
     expect(codes.slice(0, IDENTITY_REQUESTS_PER_MINUTE).every((x) => x === 200)).toBe(true);
     expect(codes.at(-1)).toBe(429);
     // Another band is not affected.
-    expect((await call("/api/identity", {}, await join("limit2@x.test"))).status).toBe(200);
+    expect((await put(await join("limit2@x.test"), good)).status).toBe(200);
   });
 
   it("needs sign-in", async () => {

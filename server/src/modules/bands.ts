@@ -72,7 +72,12 @@ const factory: ModuleFactory = ({ pool }) => ({
           band.id,
           name,
         ]);
-        await commit(client, band.id);
+        // Only once an identity exists (version above 0): before that, the first identity save
+        // captures the new name, and version 0 keeps meaning "no identity saved yet".
+        const v = await client.query("SELECT version FROM band_identities WHERE band_id = $1", [
+          band.id,
+        ]);
+        if (((v.rows[0]?.version as number) ?? 0) > 0) await commit(client, band.id);
       });
       return c.json({ id: band.id, name });
     });
