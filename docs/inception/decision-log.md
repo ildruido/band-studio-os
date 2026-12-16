@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-059 Files: R2 EU with short signed links; size limit enforced by our server (2026-12-16)
+- Status: Active
+- Decision: Plan on Cloudflare R2 (EU jurisdiction) with 5-minute signed links. The server only signs sizes within the limit and checks the real size after upload, because R2 has no documented upload size rule. Falls back to uploading through our server if phones fail the live test (BS-003 still owes that test).
+- Why: R2 free tier covers pilot size; cost is near zero.
+- Decided by: Claude (spike BS-003)
+
 ### D-057 Approvals never block: the driver can always export or publish (2026-12-16)
 - Status: Active
 - Decision: Bandmate approval is advice, not a gate. The driver can always export, publish or force any step, whether bandmates approved, vetoed or never answered. Approvals and vetoes are recorded and shown, and an export notes which assets were not approved. This supersedes D-040's rule that any veto blocks and that the server refuses to export unapproved assets. Review links, first names and the decision record stay as in D-040.
