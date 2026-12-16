@@ -115,8 +115,11 @@ export async function reserveAiCall(
       `INSERT INTO ai_cost_entries (job_key, band_id, campaign_id, provider, kind, cost_micros)
        VALUES ($1,$2,$3,$4,$5,$6)
        ON CONFLICT (job_key) DO UPDATE
-         SET state = 'started', cost_micros = EXCLUDED.cost_micros, created_at = now(),
-             settled_at = NULL`,
+         SET state = 'started',
+             prior_micros = ai_cost_entries.cost_micros,
+             cost_micros = ai_cost_entries.cost_micros + EXCLUDED.cost_micros,
+             settled_at = NULL
+         WHERE ai_cost_entries.band_id = EXCLUDED.band_id`,
       [a.jobKey, a.bandId, a.campaignId ?? null, a.provider, a.kind, a.estimateMicros],
     );
     await client.query("COMMIT");
@@ -136,7 +139,7 @@ export async function settleAiCall(
   r: { state: "done" | "failed"; actualMicros: number },
 ): Promise<void> {
   await pool.query(
-    `UPDATE ai_cost_entries SET state = $2, cost_micros = $3, settled_at = now()
+    `UPDATE ai_cost_entries SET state = $2, cost_micros = prior_micros + $3, settled_at = now()
      WHERE job_key = $1 AND state = 'started'`,
     [jobKey, r.state, Math.max(0, Math.round(r.actualMicros))],
   );
@@ -234,12 +237,12 @@ export async function metricsFor(pool: pg.Pool, month: string): Promise<Metrics>
     `WITH f AS (SELECT * FROM (${firstExports}) x WHERE ${win})
      SELECT
        count(*) AS exported,
-       count(*) FILTER (WHERE COALESCE((props->>'reviewersInvited')::int, 0) > 0) AS with_link,
-       count(*) FILTER (WHERE COALESCE((props->>'reviewersInvited')::int, 0) > 0
-         AND COALESCE((props->>'reviewersAnswered')::int, 0)
-             >= COALESCE((props->>'reviewersInvited')::int, 0)) AS answered,
-       count(*) FILTER (WHERE COALESCE((props->>'vetoed')::int, 0) > 0
-         OR COALESCE((props->>'unreviewed')::int, 0) > 0) AS overridden,
+       count(*) FILTER (WHERE COALESCE((props->>'reviewersInvited')::bigint, 0) > 0) AS with_link,
+       count(*) FILTER (WHERE COALESCE((props->>'reviewersInvited')::bigint, 0) > 0
+         AND COALESCE((props->>'reviewersAnswered')::bigint, 0)
+             >= COALESCE((props->>'reviewersInvited')::bigint, 0)) AS answered,
+       count(*) FILTER (WHERE COALESCE((props->>'vetoed')::bigint, 0) > 0
+         OR COALESCE((props->>'unreviewed')::bigint, 0) > 0) AS overridden,
        COALESCE((SELECT sum(cost_micros) FROM ai_cost_entries c
                  WHERE c.campaign_id IN (SELECT campaign_id FROM f)), 0) AS cost
      FROM f`,

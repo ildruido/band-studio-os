@@ -24,6 +24,8 @@ CREATE TABLE ai_cost_entries (
   provider      text NOT NULL,
   kind          text NOT NULL CHECK (kind IN ('text', 'image')),
   state         text NOT NULL DEFAULT 'started' CHECK (state IN ('started', 'done', 'failed')),
+  -- What earlier failed attempts of this step were billed; cost_micros is always the running total.
+  prior_micros  bigint NOT NULL DEFAULT 0 CHECK (prior_micros >= 0),
   cost_micros   bigint NOT NULL CHECK (cost_micros >= 0),
   created_at    timestamptz NOT NULL DEFAULT now(),
   settled_at    timestamptz

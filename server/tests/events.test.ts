@@ -159,7 +159,7 @@ describe.skipIf(!url)("events, cost and caps", () => {
       estimateMicros: 600_000,
     };
     await reserveAiCall(pool, args);
-    await settleAiCall(pool, args.jobKey, { state: "failed", actualMicros: 0 });
+    await settleAiCall(pool, args.jobKey, { state: "failed", actualMicros: 300_000 });
     // Someone else uses the room while the job waits to retry.
     await reserveAiCall(pool, { ...args, jobKey: `other${++n}:s` });
     expect(await reserveAiCall(pool, args)).toEqual({ ok: false, reason: "band_allowance" });
@@ -172,7 +172,7 @@ describe.skipIf(!url)("events, cost and caps", () => {
     const r = await pool.query("SELECT state, cost_micros FROM ai_cost_entries WHERE job_key=$1", [
       args.jobKey,
     ]);
-    expect(r.rows).toEqual([{ state: "done", cost_micros: "500000" }]);
+    expect(r.rows).toEqual([{ state: "done", cost_micros: "800000" }]); // failed attempt 0.30 + retry 0.50
     await expect(
       reserveAiCall(pool, { ...args, jobKey: "x:y", estimateMicros: 0 }),
     ).rejects.toThrow(/positive/);
@@ -230,7 +230,7 @@ describe.skipIf(!url)("events, cost and caps", () => {
     await pool.query("DELETE FROM events");
     await pool.query("DELETE FROM ai_cost_entries");
     const { bandId } = await join("e8@example.com");
-    const ev = (campaignId: string, kind: never, props: object = {}) =>
+    const ev = (campaignId: string, kind: never, props: Record<string, unknown> = {}) =>
       recordEvent(pool, { bandId, campaignId, kind, props });
     for (const id of ["c1", "c2", "c3"]) await ev(id, "campaign_started" as never);
     for (const id of ["a1", "a2", "a3", "a4"])
