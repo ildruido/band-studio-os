@@ -55,6 +55,20 @@ One account owns one band, made the first time the account asks for it. The band
 
 Deleting an account (admin `delete-user`) deletes its band and jobs. The `jobs` table (D-063) is created here for BS-012 onward.
 
+## Identity (`/api/identity`, server module `identity`)
+
+The signed-in driver's band identity. Every route works on the caller's own band (from the session); another band's image id is `404 not_found`.
+
+| Route                              | Does                                                                                                                                                                                                      |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/identity`                | `{version, name, genres[], grit, never[], images[{id, credit, url}], limits}`. `version` is 0 until the first save.                                                                                       |
+| `PUT /api/identity`                | `{name, genres[], grit, never[]}`: name 1 to 80 characters, up to 8 genres, `grit` a whole number 1 to 5, up to 12 never-items. Also sets the band name. Answers the same shape as GET; `400` if invalid. |
+| `POST /api/identity/images`        | Body is the image bytes (JPEG, PNG or WebP, up to 1.5 MB, checked by content). Headers `x-rights-confirmed: yes` (required, D-044) and optional `x-credit` (URL-encoded, up to 100). `409 limit_reached` on a sixth, `413`, `415`, `400 rights_required`. `201` with the GET shape. |
+| `GET /api/identity/images/:id`     | The image, for the owning band only.                                                                                                                                                                      |
+| `DELETE /api/identity/images/:id`  | Removes it. Answers the GET shape.                                                                                                                                                                        |
+
+`version` goes up by one each time a save, an added image or a removed image changes the identity (name, genres, grit, never list or image set); a save that changes nothing keeps it. Every version keeps a snapshot (`band_identity_versions`), and `currentIdentity(pool, bandId)` in `server/src/modules/identity.ts` gives later modules the version and inputs to record with a generation.
+
 ## AI (`Platform.sample`)
 
 Not part of the web pack: an app that uses AI adds the `ai-web` module (`.claude/packs/ai-web/STACK.md` has the `/api/ai` contract). Without it every `/api/ai/*` route answers like any unknown route.
