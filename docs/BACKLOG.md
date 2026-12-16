@@ -31,15 +31,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
-### BS-009 Sign in and own one band
-- Why: Invited bands need an account and a place for their data that no other band can see.
-- Acceptance criteria:
-  - [ ] Given an invite from Ale, when a driver redeems it and sets a password, then they sign in and own one band.
-  - [ ] Given two bands, when one signs in, then it can never read the other's data (automated isolation test).
-  - [ ] The interface strings live outside the code so Italian and English both fit (see BS-019).
-- Notes: MVP capability 1. The stack's invite-only mode (`SIGN_IN_MODE=invite`, already set). Bands, gigs, assets, decisions and costs are Postgres tables of our own, not the stack's document store (architecture handoff section 3). Needs the deep reviewer before release.
-- Spike findings: data model carries the AI flag fields on assets (`ai_generated`, `ai_source_type`, provider id, date; locked, set by the worker; D-062). Jobs live in one Postgres `jobs` table (D-063), created here with the first tables.
-
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -48,6 +39,15 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given an expired or revoked link, when it is opened, then the bandmate sees a clear message and no data.
   - [ ] The report lists what felt slow or unclear.
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 5. Tests H-05. Result: flow built and passes in an emulated phone browser; real-phone test still owed (BS-036), report in [docs/spikes/bs-005-review-link-on-phones.md](spikes/bs-005-review-link-on-phones.md). The routes sit outside the stack's sign-in: a security change, so record it in the PRD Decisions and have the deep reviewer look at it before release.
+
+### BS-009 Sign in and own one band
+- Why: Invited bands need an account and a place for their data that no other band can see.
+- Acceptance criteria:
+  - [ ] Given an invite from Ale, when a driver redeems it and sets a password, then they sign in and own one band.
+  - [ ] Given two bands, when one signs in, then it can never read the other's data (automated isolation test).
+  - [ ] The interface strings live outside the code so Italian and English both fit (see BS-019).
+- Notes: MVP capability 1. The stack's invite-only mode (`SIGN_IN_MODE=invite`, already set). Bands, gigs, assets, decisions and costs are Postgres tables of our own, not the stack's document store (architecture handoff section 3). Needs the deep reviewer before release.
+- Spike findings: data model carries the AI flag fields on assets (`ai_generated`, `ai_source_type`, provider id, date; locked, set by the worker; D-062). Jobs live in one Postgres `jobs` table (D-063), created here with the first tables.
 
 ## Ready
 ### BS-001 Spike 1: image provider bake-off
