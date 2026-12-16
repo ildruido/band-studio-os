@@ -4,6 +4,7 @@
 
 ### Added
 
+- Exported AI images are now marked as made with AI: a machine-readable "digital source type" note plus a signed content credential, written as the very last export step, and the export description lists each AI asset with its provider and date, in English or Italian. Band photos with no AI step are left untouched. The marking code and its tests are in; the export bundle (BS-017) will call it (BS-020).
 - Every main step (campaign started, asset generated, approved, vetoed, regenerated, exported) now leaves an event with ids and counts only, and every AI call leaves a cost entry. Monthly AI caps per band and for everyone block further calls once reached, and the driver can see why. Ale can read exported campaigns per month, AI cost per exported campaign, reviewer response, override rate and assets kept without regenerating (`metrics` admin command) (BS-018).
 - The driver can switch the app between English and Italian with one tap at the top of the page. The choice is remembered on that device; the first visit follows the phone's language (BS-019).
 - The driver can enter a gig (venue, city, date, time, ticket link or price, support acts and a one-line message), see it in a list and edit it until its pack is generated. A form with something missing names what is missing and saves nothing (BS-011).

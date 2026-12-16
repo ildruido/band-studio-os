@@ -31,6 +31,15 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: Spike (throwaway code, not product code; the result is a short report in docs/spikes/). docs/inception/architecture-handoff.md section 8, spike 6. Tests H-01, the core promise. Best run after spike 1 so it uses the chosen provider.
 - Status: prompt compiler and offline test matrix done; images not run (needs an image API key). Report: [docs/spikes/BS-006-brief-to-prompt.md](spikes/BS-006-brief-to-prompt.md). Follow-up BS-046. Shares its output with the blind test (E2).
 
+### BS-020 Mark generated images as made with AI
+- Why: EU labelling rules apply from launch (D-046).
+- Acceptance criteria:
+  - [ ] Given an exported image, then it carries the machine-readable marking chosen in spike 7 and the per-asset flag.
+  - [ ] The export description lists the flag.
+- Notes: Spike 7 done. architecture handoff section 6.
+- Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
+- Status: marking module `server/src/marking.ts` done and tested (PNG and JPEG: XMP/IPTC then C2PA; PDF: C2PA only; per-asset flag; description lines EN/IT; fails closed in production without a certificate, D-067). Not yet wired into an export because the bundle (BS-017) and flyer render (BS-035) are not merged: BS-017 must call `markFile` last and add `descriptionBlock` to the bundle.
+
 ## To test
 ### BS-005 Spike 5: review link on phones
 - Why: Check that opening a link, giving a first name and approving or vetoing feels like one tap on real phones.
@@ -104,7 +113,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
 - Notes: docs/inception/architecture-handoff.md section 9. Uses the `harness-idea` skill only; nothing in app-studio is edited.
 
 ## Backlog
-
 ### BS-012 Walking skeleton: generate and view one flyer
 - Why: Prove the whole path works once on a phone: identity and gig in, a flyer with real text out, stored, with its cost.
 - Acceptance criteria:
@@ -167,14 +175,6 @@ Blocked on an image key: BS-012, BS-013, BS-014 (regenerate part), BS-034, BS-04
   - [ ] Given Italian text with accents on a flyer, then it renders correctly with the bundled fonts.
 - Notes: D-012, D-050 to D-052 (prototype v3 had the switch). All strings kept out of the code.
 - Spike findings: Satori needs TrueType fonts (OpenType/CFF Inter broke the PDF route); Liberation Sans (TTF) was clean. Accents, euro sign and typographic apostrophe checked in BS-002 (D-060).
-
-### BS-020 Mark generated images as made with AI
-- Why: EU labelling rules apply from launch (D-046).
-- Acceptance criteria:
-  - [ ] Given an exported image, then it carries the machine-readable marking chosen in spike 7 and the per-asset flag.
-  - [ ] The export description lists the flag.
-- Notes: Spike 7 done. architecture handoff section 6.
-- Spike findings: spike 7 is done (D-062): write XMP/IPTC (`DigitalSourceType`, `CreatorTool`) first, sign C2PA last, save, no re-encode after. Source types `trainedAlgorithmicMedia` (art), `compositeWithTrainedAlgorithmicMedia` (composed poster), `none` (band photo). A CI test renders a poster and checks both marks. Builds sign with a test certificate until BS-042 delivers a real one; PDF marking worked in a one-page test only. Export description line per asset: "Made with AI (art: <provider>, composed by Band Studio OS), <date>", plus the driver note about realistic people.
 
 ### BS-033 Choose the production instance size
 - Why: One pack peaks near 380 MB and 20 renders in a row near 510 MB; a 512 MB plan is too tight with the web server on it.

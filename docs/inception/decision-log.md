@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-067 Export fails closed without a signing certificate; PDFs carry the C2PA mark only (BS-020) (2026-12-16)
+- Status: Active
+- Decision: Marking code refuses to produce an export in production when no C2PA signing certificate is configured, so an unmarked AI export can never leave by accident. Outside production a throwaway test certificate is used (checkers show 'untrusted') until BS-042 delivers a real one. PDFs carry the signed C2PA mark only, because XMP in PDF was not proven in BS-007; PNG and JPEG carry both.
+- Why: EU labelling applies from launch (D-046); an unmarked export is worse than a blocked one.
+- Decided by: Claude (technical, within D-062)
+
 ### D-066 AI caps are monthly euro limits in the database, fail closed (BS-018) (2026-12-16)
 - Status: Active
 - Decision: Each band has a monthly AI allowance (default EUR 5) and there is a global monthly cap (default EUR 30), both in Postgres and changeable with the set-ai-cap admin command. A call is reserved at its estimate before it runs and is blocked when either cap would be passed; a missing cap blocks. The driver sees which limit stopped them. Events keep only ids and counts, never media.
