@@ -50,8 +50,8 @@ const PDF = Buffer.from(
 
 describe("AI content marking on export", () => {
   let signer: Signer;
-  beforeAll(() => {
-    signer = loadSigner({ NODE_ENV: "test" });
+  beforeAll(async () => {
+    signer = await loadSigner({ NODE_ENV: "test" });
   });
 
   it("marks art as trainedAlgorithmicMedia in both XMP and a signed C2PA manifest", async () => {
@@ -109,8 +109,8 @@ describe("AI content marking on export", () => {
     });
   });
 
-  it("refuses to run in production without a signing certificate (fail closed)", () => {
-    expect(() => loadSigner({ NODE_ENV: "production" })).toThrow(/certificate/);
+  it("refuses to run in production without a signing certificate (fail closed)", async () => {
+    await expect(loadSigner({ NODE_ENV: "production" })).rejects.toThrow(/certificate/);
   });
 
   it("lists the flag in the export description, in English and Italian", () => {
