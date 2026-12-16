@@ -2,6 +2,12 @@
 
 Newest first. Each entry: id, date, decision, why, alternatives, who decided, status (`active`, `superseded by D-0NN`, `revisited`).
 
+### D-064 Gig entry rules (BS-011) (2026-12-16)
+- Status: Active
+- Decision: Required: venue, city, date, time, one-line message, and at least a ticket link or a price (free entry is typed as a price). Support acts are optional. A date more than a day in the past is refused (a saved gig keeps its own date when edited). A gig is editable until its pack starts generating, then locked.
+- Why: The pack text and flyer need these facts; free or door-only gigs have no link, and a bad date is the commonest typo.
+- Decided by: Claude (BS-011), within the backlog item's wording; Ale can change
+
 ### D-063 Accept at most one duplicate AI call after a hard crash (BS-004) (2026-12-16)
 - Status: Active
 - Decision: Jobs are queued in Postgres and worked by the web server. A job cut off by a crash is retried and finished steps are never charged again; one in-flight AI call may be repeated if the provider offers no idempotency key (about 0.04 EUR per image, at most 3 at a deploy). We accept that cost for the pilot.
